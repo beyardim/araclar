@@ -45,6 +45,20 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-
 .bh-tablo th:first-child,.bh-tablo td:first-child{text-align:left}
 .bh-tablo tr.sec td{background:var(--accent-soft);font-weight:600}
 @media (max-width:520px){.bh-son strong{font-size:18px}}
+</style><style id="bey-secim-stil">
+#raporSayfa .rp-dv{flex-wrap:wrap;gap:6px}
+#raporSayfa .rp-dvb,#raporSayfa .rp-dgb{width:auto;min-width:0;height:auto;min-height:36px;padding:6px 10px;font-size:13.5px;font-weight:600;white-space:nowrap;line-height:1.1}
+#raporSayfa .rp-dvb.d0,#raporSayfa .rp-dgb.d0{color:#157a41;border-color:#9fd3b4}
+#raporSayfa .rp-dvb.d1,#raporSayfa .rp-dgb.d1{color:#b3261e;border-color:#efb1ab}
+#raporSayfa .rp-dvb.d2{color:#4b5563}
+#raporSayfa .rp-dvb.d0.ac,#raporSayfa .rp-dgb.d0.ac{background:#1f9d55;border-color:#1f9d55;color:#fff}
+#raporSayfa .rp-dvb.d1.ac,#raporSayfa .rp-dgb.d1.ac{background:#c0392b;border-color:#c0392b;color:#fff}
+#raporSayfa .rp-dvb.d2.ac{background:#6b7280;border-color:#6b7280;color:#fff}
+@media (max-width:760px){
+#raporSayfa .rp-tbl td.rp-dgh{background:var(--panel-2,#eef2f6)!important;padding-top:6px!important;padding-bottom:6px!important;display:inline-block!important;width:50%!important;box-sizing:border-box;vertical-align:top;text-align:center}
+#raporSayfa .rp-dgb{width:100%;min-height:44px;font-size:15px}
+#raporSayfa .rp-dvb{flex:1 1 auto;min-height:42px;font-size:14px}
+}
 </style></head><body>
 <div class="ust"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#fff"/><path transform="translate(5.93,39.53)" d="M11.13 0.23C14.64 0.23 17.47 -2.53 17.47 -7.9C17.47 -13.45 14.49 -16.03 11.16 -16.03C8.64 -16.03 7.28 -14.54 6.68 -13.11H6.57V-21.1H1.63V0H6.51V-2.56H6.68C7.31 -1.13 8.71 0.23 11.13 0.23ZM9.44 -3.62C7.56 -3.62 6.46 -5.31 6.46 -7.9C6.46 -10.52 7.56 -12.16 9.44 -12.16C11.36 -12.16 12.39 -10.48 12.39 -7.9C12.39 -5.32 11.34 -3.62 9.44 -3.62Z M25.99 0.3C29.83 0.3 32.42 -1.44 33.21 -4.19L28.81 -4.91C28.41 -3.85 27.41 -3.29 26.08 -3.29C24.21 -3.29 22.95 -4.42 22.86 -6.71H33.44V-7.96C33.44 -13.18 30.25 -16.03 25.81 -16.03C21.05 -16.03 18 -12.74 18 -7.86C18 -2.79 21.02 0.3 25.99 0.3ZM22.89 -9.59C23.07 -11.33 24.11 -12.45 25.85 -12.45C27.58 -12.45 28.55 -11.38 28.75 -9.59Z M34.48 5.55C35.22 5.83 36.41 6.03 37.62 6.03C41.18 6.03 42.91 4.23 43.87 1.67L50.51 -15.83H45.36L42.82 -8.09C42.4 -6.74 42.04 -5.4 41.72 -3.96C41.45 -5.4 41.19 -6.73 40.78 -8.09L38.42 -15.83H33.21L39.11 0.03L39.12 0.69C39.2 1.98 37.99 2.59 36.21 2.11L35.58 1.94Z" fill="#0f172a"/></svg><div><b>BEY Mühendislik Araçları</b><span>Elektrik tesisleri için saha ve kontrol araçları</span></div></div>
 <main>
@@ -3329,13 +3343,13 @@ window.TuelsanRaporSablon = {"ic-tesisat":{"id":"ic-tesisat","ad":"Elektrik İç
     var kap = el('div', { class: 'rp-dv', role: 'group', 'aria-label': 'Değerlendirme' }), bl = [];
     function boya() { bl.forEach(function (b, i) { var ac = inp.value === DEGER[tur][i][0]; b.className = 'rp-dvb d' + i + (ac ? ' ac' : ''); b.setAttribute('aria-pressed', ac ? 'true' : 'false'); }); }
     DEGER[tur].forEach(function (d, i) {
-      var b = el('button', { type: 'button', title: DEGER_AD[i] + (tur > 1 ? ' (' + d[0] + ')' : ''), 'aria-label': DEGER_AD[i], 'data-dv': d[0], text: d[1] });
+      var b = el('button', { type: 'button', title: DEGER_AD[i] + (tur > 1 ? ' (' + d[0] + ')' : ''), 'aria-label': DEGER_AD[i], 'data-dv': d[0], text: d[1] + ' ' + ['Uygun', 'Uygun değil', 'Uygulanamaz'][i] });
       b.addEventListener('click', function () { inp.value = inp.value === d[0] ? '' : d[0]; inp.dispatchEvent(new Event('input')); boya(); }); bl.push(b); kap.appendChild(b); });
     boya(); return kap;
   }
   function isaretDugme(tur, inp, tr) {   // UYGUN / UYGUN DEĞİL sütunları: ✓ ya da ✗ işareti, hücreye X yazılır
     var b = el('button', { type: 'button', title: tur === 1 ? 'Uygun (işaretle)' : 'Uygun değil (işaretle)', 'aria-label': tur === 1 ? 'Uygun' : 'Uygun değil', 'data-dg': tur }), sib = tr._dg = tr._dg || [];
-    function boya() { var ac = inp.value === 'X'; b.className = 'rp-dgb d' + (tur - 1) + (ac ? ' ac' : ''); b.textContent = ac ? (tur === 1 ? '✓' : '✗') : ''; b.setAttribute('aria-pressed', ac ? 'true' : 'false'); }
+    function boya() { var ac = inp.value === 'X'; b.className = 'rp-dgb d' + (tur - 1) + (ac ? ' ac' : ''); b.textContent = tur === 1 ? '✓ Uygun' : '✗ Uygun değil'; b.setAttribute('aria-pressed', ac ? 'true' : 'false'); }
     var kayit = { inp: inp, boya: boya }; sib.push(kayit);
     b.addEventListener('click', function () {
       var ac = inp.value === 'X'; inp.value = ac ? '' : 'X'; inp.dispatchEvent(new Event('input'));
@@ -3567,7 +3581,8 @@ window.TuelsanRaporSablon = {"ic-tesisat":{"id":"ic-tesisat","ad":"Elektrik İç
             td.appendChild(inp);
             if (KH && k === KH.k) { inp.style.display = 'none'; td.appendChild(kusurPaneli(R, tpl)); }
             else if (h.dv) { inp.style.display = 'none'; td.appendChild(degerSecici(h.dv, inp)); }
-            else if (h.dg) { inp.style.display = 'none'; td.classList.add('rp-dgh'); td.appendChild(isaretDugme(h.dg, inp, tr)); }
+            else if (h.dg) { inp.style.display = 'none'; td.classList.add('rp-dgh'); td.removeAttribute('data-et'); td.appendChild(isaretDugme(h.dg, inp, tr)); }
+            else if (r.some(function (x) { return x.k === 'alan' && x.dg; })) { td.setAttribute('data-et', 'Not (isteğe bağlı)'); td.classList.add('rp-dgnot'); if (!inp.placeholder) inp.placeholder = 'Gerekirse not yazın'; }
           } else if (h.k === 'sec') {
             td.setAttribute('data-hk', k); td.setAttribute('data-et', h.l || h.b || ''); var gy2 = gecenYilMetni(oncekiRapor(R), { tur: 'sec', k: k, h: h }); if (gy2) td.title = 'Geçen yıl: ' + gy2; var ex = h.o.every(function (x) { return x.e.length <= 24; }), kutu = el('div', { class: 'rp-sec' + (ex && h.o.length <= 3 ? ' kisa' : '') });
             h.o.forEach(function (x, oi) {
