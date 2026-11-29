@@ -47,6 +47,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-
 @media (max-width:520px){.bh-son strong{font-size:18px}}
 </style><style id="bey-secim-stil">
 #raporSayfa .rp-dv{flex-wrap:wrap;gap:6px}
+#raporSayfa .rp-ses-sar{display:flex;gap:8px;align-items:center}#raporSayfa .rp-ses-sar>input,#raporSayfa .rp-ses-sar>textarea{flex:1 1 auto;min-width:0}#raporSayfa .rp-ses-sar>.rp-ses{flex:none}
 #raporSayfa .rp-dvb,#raporSayfa .rp-dgb{width:auto;min-width:0;height:auto;min-height:36px;padding:6px 10px;font-size:13.5px;font-weight:600;white-space:nowrap;line-height:1.1}
 #raporSayfa .rp-dvb.d0,#raporSayfa .rp-dgb.d0{color:#157a41;border-color:#9fd3b4}
 #raporSayfa .rp-dvb.d1,#raporSayfa .rp-dgb.d1{color:#b3261e;border-color:#efb1ab}
@@ -3583,6 +3584,7 @@ window.TuelsanRaporSablon = {"ic-tesisat":{"id":"ic-tesisat","ad":"Elektrik İç
             else if (h.dv) { inp.style.display = 'none'; td.appendChild(degerSecici(h.dv, inp)); }
             else if (h.dg) { inp.style.display = 'none'; td.classList.add('rp-dgh'); td.removeAttribute('data-et'); td.appendChild(isaretDugme(h.dg, inp, tr)); }
             else if (r.some(function (x) { return x.k === 'alan' && x.dg; })) { td.setAttribute('data-et', 'Not (isteğe bağlı)'); td.classList.add('rp-dgnot'); if (!inp.placeholder) inp.placeholder = 'Gerekirse not yazın'; }
+            if ((td.classList.contains('rp-dgnot') || inp.tagName === 'TEXTAREA') && inp.style.display !== 'none' && !inp.readOnly) { var sdn = sesDugmesi(inp); if (sdn) { var sw = el('div', { class: 'rp-ks-acik rp-ses-sar' }); td.insertBefore(sw, inp); sw.appendChild(inp); sw.appendChild(sdn); } }
           } else if (h.k === 'sec') {
             td.setAttribute('data-hk', k); td.setAttribute('data-et', h.l || h.b || ''); var gy2 = gecenYilMetni(oncekiRapor(R), { tur: 'sec', k: k, h: h }); if (gy2) td.title = 'Geçen yıl: ' + gy2; var ex = h.o.every(function (x) { return x.e.length <= 24; }), kutu = el('div', { class: 'rp-sec' + (ex && h.o.length <= 3 ? ' kisa' : '') });
             h.o.forEach(function (x, oi) {
