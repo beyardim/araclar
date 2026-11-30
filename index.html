@@ -80,6 +80,11 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-
 #raporSayfa .ku-islem .btn.ku-sil{margin-left:auto}
 @media (max-width:520px){#raporSayfa .ku-islem{display:grid;grid-template-columns:1fr 1fr}#raporSayfa .ku-islem .btn{width:100%}#raporSayfa .ku-islem .btn.ku-sil{margin-left:0}}
 </style><style id="bey-secim-stil">
+#raporSayfa .rp-mfoto{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 2px}
+#raporSayfa .rp-mfoto-dug{font-size:13px;padding:6px 10px}
+#raporSayfa .rp-mfoto-dug:disabled{opacity:.5}
+#raporSayfa .rp-mfoto-liste{display:flex;gap:6px;flex-wrap:wrap}
+#raporSayfa .rp-mfoto-liste img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #d9dee8}
 
 #raporSayfa td.rp-olc-kotu{box-shadow:inset 0 0 0 2px #d93025;background:#fdecec!important}
 #raporSayfa td.rp-olc-kotu input,#raporSayfa td.rp-olc-kotu textarea{color:#b3261e;font-weight:600}
@@ -3363,6 +3368,24 @@ window.TuelsanRaporSablon = {"ic-tesisat":{"id":"ic-tesisat","ad":"Elektrik İç
     });
     return b;
   }
+  function maddeFoto(R, maddeFn, kisa) {   // (BEY) kusur maddesine doğrudan fotoğraf: Word/PDF'te madde adıyla etiketlenir
+    var kap = el('div', { class: 'rp-mfoto' }), sec = el('input', { type: 'file', accept: 'image/*', multiple: '', style: 'display:none', 'aria-label': 'Maddeye fotoğraf ekle' });
+    var dug = el('button', { type: 'button', class: 'rp-d rp-mfoto-dug' }), kucuk = el('div', { class: 'rp-mfoto-liste' });
+    function ciz() {
+      var m = maddeFn(), L = (R.fo || []).filter(function (f) { return m && f.madde === m; });
+      dug.textContent = L.length ? '📷 Fotoğraf (' + L.length + ')' : (kisa ? '📷 Fotoğraf ekle' : '📷 Bu kusura fotoğraf ekle'); dug.disabled = !m; dug.title = m ? '' : 'Önce kusurun maddesini yazın';
+      kucuk.innerHTML = '';
+      L.forEach(function (f) { var im = el('img', { alt: 'Kusur fotoğrafı' }); fotoOku(f.id).then(function (v) { if (v) im.src = URL.createObjectURL(new Blob([v.u8], { type: 'image/jpeg' })); }); kucuk.appendChild(im); });
+    }
+    dug.addEventListener('click', function () { if (maddeFn()) sec.click(); });
+    sec.addEventListener('change', function () {
+      var m = maddeFn(), dl = Array.prototype.slice.call(sec.files); if (!m || !dl.length) return; R.fo = R.fo || [];
+      dug.disabled = true; dug.textContent = 'Ekleniyor…';
+      dl.reduce(function (p, file) { return p.then(function () { return resimKucult(file).then(function (v) { var id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); return fotoYaz(id, v).then(function () { R.fo.push({ id: id, acik: '', madde: m }); }); }); }).catch(function () { bildir(file.name + ' okunamadı'); }); }, Promise.resolve())
+        .then(function () { R.g = Date.now(); kaydet(); sec.value = ''; ciz(); if (R._fotoCiz) R._fotoCiz(); });
+    });
+    kap.appendChild(dug); kap.appendChild(sec); kap.appendChild(kucuk); ciz(); return kap;
+  }
   function kusurPaneli(R, tpl) {
     var kok = el('div', { class: 'rp-ks' }), liste = el('div', { class: 'rp-ks-liste' }), sig = null;
     var onizle = el('textarea', { rows: '4', 'aria-label': 'Kusur açıklamaları metni', 'data-kusur-metin': '1', placeholder: 'Kusur açıklamaları metni: “Uygun Değil” maddelerinden otomatik oluşur, isterseniz düzenleyin.' });
@@ -3404,7 +3427,7 @@ window.TuelsanRaporSablon = {"ic-tesisat":{"id":"ic-tesisat","ad":"Elektrik İç
           sat.appendChild(ust);
           var ai = el('input', { type: 'text', placeholder: 'Açıklama (ör. topraklama bağlantısı yok)', 'aria-label': 'Kusur açıklaması' }); ai.value = x.e.a || '';
           ai.addEventListener('input', function () { x.e.a = ai.value; kusurYaz(); guncelleDis(); });
-          var kt = el('div', { class: 'rp-ks-acik' }, [ai]), sd = sesDugmesi(ai); if (sd) kt.appendChild(sd); sat.appendChild(kt); liste.appendChild(sat);
+          var kt = el('div', { class: 'rp-ks-acik' }, [ai]), sd = sesDugmesi(ai); if (sd) kt.appendChild(sd); sat.appendChild(kt); sat.appendChild(maddeFoto(R, (function (xx) { return function () { return (xx.madde || xx.e.m || '').trim(); }; })(x))); liste.appendChild(sat);
         });
       }
       kusurYaz(); karar();
@@ -3671,7 +3694,7 @@ window.TuelsanRaporSablon = {"ic-tesisat":{"id":"ic-tesisat","ad":"Elektrik İç
             if (KH && k === KH.k) { inp.style.display = 'none'; td.appendChild(kusurPaneli(R, tpl)); }
             else if (h.dv) { inp.style.display = 'none'; td.appendChild(degerSecici(h.dv, inp)); }
             else if (h.dg) { inp.style.display = 'none'; td.classList.add('rp-dgh'); td.removeAttribute('data-et'); td.appendChild(isaretDugme(h.dg, inp, tr)); }
-            else if (r.some(function (x) { return x.k === 'alan' && x.dg; })) { td.setAttribute('data-et', 'Not (isteğe bağlı)'); td.classList.add('rp-dgnot'); if (!inp.placeholder) inp.placeholder = 'Gerekirse not yazın'; }
+            else if (r.some(function (x) { return x.k === 'alan' && x.dg; })) { td.setAttribute('data-et', 'Not (isteğe bağlı)'); td.classList.add('rp-dgnot'); if (!inp.placeholder) inp.placeholder = 'Gerekirse not yazın'; var mEt = (r.filter(function (x) { return x.k === 'etiket'; })[0] || {}).x || ''; if (mEt) td.appendChild(maddeFoto(R, function () { return String(mEt).replace(/\s+/g, ' ').trim(); }, true)); }
             if ((td.classList.contains('rp-dgnot') || inp.tagName === 'TEXTAREA') && inp.style.display !== 'none' && !inp.readOnly) { var sdn = sesDugmesi(inp); if (sdn) { var sw = el('div', { class: 'rp-ks-acik rp-ses-sar' }); td.insertBefore(sw, inp); sw.appendChild(inp); sw.appendChild(sdn); } }
           } else if (h.k === 'sec') {
             td.setAttribute('data-hk', k); td.setAttribute('data-et', h.l || h.b || ''); var gy2 = gecenYilMetni(oncekiRapor(R), { tur: 'sec', k: k, h: h }); if (gy2) td.title = 'Geçen yıl: ' + gy2; var ex = h.o.every(function (x) { return x.e.length <= 24; }), kutu = el('div', { class: 'rp-sec' + (ex && h.o.length <= 3 ? ' kisa' : '') });
@@ -3723,7 +3746,7 @@ window.TuelsanRaporSablon = {"ic-tesisat":{"id":"ic-tesisat","ad":"Elektrik İç
     }
     var fp = el('div', { class: 'rp-yan', id: 'rpFoto', style: 'flex-direction:column;align-items:stretch' }), fl = el('div', { style: 'display:flex;flex-wrap:wrap;gap:10px' }), fi = el('input', { type: 'file', accept: 'image/*', multiple: '', id: 'rpFotoSec', 'aria-label': 'Fotoğraf ekle' });
     function fotoCiz() {
-      fl.innerHTML = '';
+      R._fotoCiz = fotoCiz; fl.innerHTML = '';
       (R.fo || []).forEach(function (f, i) {
         var im = el('img'); im.style.cssText = 'width:140px;height:100px;object-fit:cover;border-radius:6px;border:1px solid var(--kenar,#ccd)';
         fotoOku(f.id).then(function (v) { if (v) im.src = URL.createObjectURL(new Blob([v.u8], { type: 'image/jpeg' })); });
