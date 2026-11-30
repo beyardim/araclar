@@ -129,3 +129,12 @@ html.ek-koyu-tema .ek-yg-tesis{background:#2a2110;border-color:#6b4b16}html.ek-k
 .ek-yg-f .ek-x{position:absolute;top:4px;right:4px;background:rgba(255,255,255,.92)}
 .ek-baski h2{font-size:12.5pt;color:#00205b;margin:16px 0 6px;border-bottom:1px solid #ccd;padding-bottom:3px}
 .ek-baski .fotolar{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 12px}.ek-baski .fotolar img{width:44mm;height:33mm;object-fit:cover;border:1px solid #ccc}
+/* ---- OCR ---- */
+.ek-ocr-sahne{position:relative;margin-top:12px;touch-action:none;user-select:none;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.ek-ocr-sahne canvas{display:block;width:100%;height:auto}
+.ek-ocr-kutu{position:absolute;border:3px solid #ffb300;box-shadow:0 0 0 9999px rgba(0,0,0,.45);border-radius:4px;pointer-events:none}
+.ek-ocr-aday{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ek-ocr-cip{font:inherit;font-size:20px;font-weight:700;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.ek-ocr-cip.ac{background:#00205b;border-color:#00205b;color:#fff}
+.ek-ocr-yazildi{outline:3px solid #1f9d55!important;background:#e4f5ea!important;transition:background .3s}
+#ekOrt.acik{z-index:2147483100}

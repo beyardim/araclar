@@ -1,16 +1,21 @@
 /* BEY Mühendislik Araçları — çevrimdışı çalışma.
    Sayfa internet varken her açılışta güncel hâliyle indirilir; internet yoksa son kaydedilen sürüm açılır. */
-var SURUM = 'bey-araclar-v3';
-var DOSYALAR = ['./', './index.html', './ek.js', './ek2.js', './ek.css', './etiket.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-180.png'];
+var SURUM = 'bey-araclar-v4';
+var OCR = 'bey-ocr-v5';   /* okuma motoru dosyaları büyük ve değişmez: ayrı önbellekte, sürüm güncellemelerinde silinmez */
+var DOSYALAR = ['./', './index.html', './ek.js', './ek2.js', './ek3.js', './ek.css', './etiket.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-180.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(SURUM).then(function (c) { return c.addAll(DOSYALAR); }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== SURUM; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
+  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== SURUM && k !== OCR && k !== 'bey-bildirim'; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (e) {
   var r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin) return;
+  if (/\/ocr\//.test(new URL(r.url).pathname)) {
+    e.respondWith(caches.open(OCR).then(function (c) { return c.match(r).then(function (y) { return y || fetch(r).then(function (z) { if (z.ok) c.put(r, z.clone()); return z; }); }); }));
+    return;
+  }
   var yol = new URL(r.url).pathname, sayfa = r.mode === 'navigate' || /\/(index\.html)?$/.test(yol);
   if (sayfa || /\.(js|css|webmanifest|json)$/.test(yol)) {
     /* Önce ağ: güncellemeler hemen gelsin; ağ yoksa önbellek */
