@@ -36,7 +36,7 @@
     maks = maks || 1280;
     return new Promise(function (ok, red) {
       var u = URL.createObjectURL(file), im = new Image();
-      im.onload = function () { var o = Math.min(1, maks / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * o); c.height = Math.round(im.height * o); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.78)); };
+      im.onload = function () { var o = Math.min(1, maks / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * o); c.height = Math.round(im.height * o); var cg = c.getContext('2d'); cg.drawImage(im, 0, 0, c.width, c.height); if (window.BeyDamga) { try { window.BeyDamga(cg, c.width, c.height, file); } catch (e) { } } URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.78)); };
       im.onerror = function () { URL.revokeObjectURL(u); red(new Error('Resim okunamadı')); };
       im.src = u;
     });
@@ -185,7 +185,7 @@
       fi.addEventListener('change', function () { fotoAl(fi); }); fk.addEventListener('change', function () { fotoAl(fk); });
       fotoCiz();
       g.appendChild(kart('Fotoğraflar', [fl, fi, fk, el('div', { class: 'bh-alt' }, [dug('📸 Fotoğraf çek', function () { fk.click(); }, 'ana'), dug('🖼 Galeriden ekle', function () { fi.click(); })])]));
-      g.appendChild(el('div', { class: 'bh-alt' }, [dug('Kaydet ve listeye dön', function () { ygKaydet(Z); ygZiyaret(); }, 'ana'), dug('Bu ziyareti sil', function () { if (!confirm('Bu ziyaret kaydı silinsin mi?')) return; var h = ygZiyaretler(); (Z.foto || []).forEach(fotoSil); delete h[Z.id]; yaz('yg-ziyaret', h); ygZiyaret(); }, 'ek-tehlike')]));
+      g.appendChild(el('div', { class: 'bh-alt' }, [dug('Kaydet ve listeye dön', function () { ygKaydet(Z); ygZiyaret(); }, 'ana'), dug('Bu ziyareti sil', function () { if (!confirm('Bu ziyaret kaydı silinsin mi?')) return; var h = ygZiyaretler(); (Z.foto || []).forEach(fotoSil); delete h[Z.id]; yaz('yg-ziyaret', h); var ys = oku('yg-silinen', {}); ys[Z.id] = Date.now(); yaz('yg-silinen', ys); ygZiyaret(); }, 'ek-tehlike')]));
       ygKaydet(Z);
     });
   }
@@ -355,7 +355,9 @@
 
   /* ================================================================ 5) BAKIM BİLDİRİMLERİ */
   function bildirimListesi() {
-    return A.takvimKayitlari().filter(function (x) { return x.tarih; }).map(function (x) { return { id: x.id, t: x.tarih.getTime(), tesis: x.tesis || x.ad || '', tur: x.tur }; });
+    var L = A.takvimKayitlari().filter(function (x) { return x.tarih; }).map(function (x) { return { id: x.id, t: x.tarih.getTime(), tesis: x.tesis || x.ad || '', tur: x.tur }; });
+    var DB = DBR(); ((DB && DB.cihazlar) || []).forEach(function (c, i) { var d = A.tarihCoz(c.gecerlilik); if (d) L.push({ id: 'cal' + i + (c.seri || ''), t: d.getTime(), tesis: c.ad || 'Ölçüm cihazı', tur: 'Kalibrasyon' + (c.seri ? ' (seri ' + c.seri + ')' : '') }); });
+    return L;
   }
   function bildirimVerisiYaz() {
     if (!('caches' in window)) return Promise.resolve();

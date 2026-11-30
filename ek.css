@@ -138,3 +138,13 @@ html.ek-koyu-tema .ek-yg-tesis{background:#2a2110;border-color:#6b4b16}html.ek-k
 .ek-ocr-cip.ac{background:#00205b;border-color:#00205b;color:#fff}
 .ek-ocr-yazildi{outline:3px solid #1f9d55!important;background:#e4f5ea!important;transition:background .3s}
 #ekOrt.acik{z-index:2147483100}
+/* ---- ek4 ---- */
+.ek-satir-dug{display:flex;flex-direction:column;gap:6px;flex:none}
+.ek-adim{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:14.5px;line-height:1.5}.ek-adim a{color:var(--accent,#00205b);font-weight:600}
+.ek-cihaz{border:1px solid var(--line);border-left:5px solid #9aa4b0;border-radius:12px;padding:12px;margin-bottom:12px}
+.ek-cihaz-iyi{border-left-color:#1f9d55}.ek-cihaz-yakin{border-left-color:#e69500}.ek-cihaz-gecti{border-left-color:#c0392b}
+.ek-cihaz-bas{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.ek-cihaz-etk{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:#eef1f6;color:#4a5468}
+.ek-cihaz-iyi .ek-cihaz-etk{background:#e4f5ea;color:#14713d}.ek-cihaz-yakin .ek-cihaz-etk{background:#fff3df;color:#9a5b00}.ek-cihaz-gecti .ek-cihaz-etk{background:#fdecec;color:#b3261e}
+.etk.ek-etk-uyari{background:#fdecec!important;color:#b3261e!important}
+.ek-damga{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 6px;font-size:13.5px}.ek-damga label{display:flex;align-items:center;gap:6px;cursor:pointer}.ek-damga input{width:18px;height:18px}

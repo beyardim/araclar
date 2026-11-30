@@ -324,7 +324,7 @@
           return el('div', { class: 'ek-satir ek-' + tur }, [
             el('div', { class: 'ek-tarih' }, [el('b', { text: x.tarih ? tarihYaz(x.tarih) : '—' }), el('small', { text: et })]),
             el('div', { class: 'ek-bilgi' }, [el('b', { text: x.tesis || x.ad }), el('small', { text: x.tur })]),
-            el('button', { type: 'button', class: 'bh-dug', text: 'Raporu aç', on: { click: function () { raporAc(x.id); } } })]);
+            el('div', { class: 'ek-satir-dug' }, [el('button', { type: 'button', class: 'bh-dug', text: 'Raporu aç', on: { click: function () { raporAc(x.id); } } }), (tur === 'gecmis' || tur === 'yakin') && window.BeyEk4 ? el('button', { type: 'button', class: 'bh-dug ana', text: '♻ Yenisini başlat', title: 'Firma, adres ve tesis bilgileri geçen raporlardan dolu gelir; ölçümler ve tarihler boş başlar', on: { click: function () { window.BeyEk4.yeniDonem(x.id); } } }) : null])]);
         })));
       }
       grup('Süresi geçenler', gecmis, 'gecmis'); grup('30 gün içinde', yakin, 'yakin'); grup('İleride', ileri, 'ileri'); grup('Tarihi girilmemiş raporlar', tarihsiz, 'yok');
