@@ -80,6 +80,11 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-
 #raporSayfa .ku-islem .btn.ku-sil{margin-left:auto}
 @media (max-width:520px){#raporSayfa .ku-islem{display:grid;grid-template-columns:1fr 1fr}#raporSayfa .ku-islem .btn{width:100%}#raporSayfa .ku-islem .btn.ku-sil{margin-left:0}}
 </style><style id="bey-secim-stil">
+
+#raporSayfa td.rp-olc-kotu{box-shadow:inset 0 0 0 2px #d93025;background:#fdecec!important}
+#raporSayfa td.rp-olc-kotu input,#raporSayfa td.rp-olc-kotu textarea{color:#b3261e;font-weight:600}
+#raporSayfa td.rp-olc-iyi{box-shadow:inset 0 0 0 2px #1f9d55;background:#e7f6ec!important}
+#raporSayfa td.rp-olc-iyi input,#raporSayfa td.rp-olc-iyi textarea{color:#14713d;font-weight:600}
 #raporSayfa .rp-dv{flex-wrap:wrap;gap:6px}
 #raporSayfa .rp-ses-sar{display:flex;gap:8px;align-items:center}#raporSayfa .rp-ses-sar>input,#raporSayfa .rp-ses-sar>textarea{flex:1 1 auto;min-width:0}#raporSayfa .rp-ses-sar>.rp-ses{flex:none}
 #raporSayfa .rp-dvb,#raporSayfa .rp-dgb{width:auto;min-width:0;height:auto;min-height:36px;padding:6px 10px;font-size:13.5px;font-weight:600;white-space:nowrap;line-height:1.1}
@@ -3216,6 +3221,54 @@ window.TuelsanRaporSablon = {"ic-tesisat":{"id":"ic-tesisat","ad":"Elektrik İç
     if (r) r.forEach(function (h) { if (!x && h.k === 'etiket' && (h.x || '').trim()) x = h.x.replace(/\s*\n\s*/g, ' ').trim(); });
     return x;
   }
+/* ---------------------------------------------------------------- ölçümden otomatik hüküm (BEY) */
+  function olcSayi(v) { if (v == null) return NaN; var t = String(v).trim().replace(/\s/g, ''); if (!t || /^[-—–]$/.test(t)) return NaN; var m = t.match(/[-−]?\d+(?:[.,]\d+)*/); if (!m) return NaN; var x = m[0].replace('−', '-'); if (x.indexOf(',') > -1) x = x.replace(/\./g, '').replace(',', '.'); return parseFloat(x); }
+  function olcKA(v) { var x = olcSayi(v); if (!isFinite(x)) return NaN; if (/ka/i.test(String(v))) return x; return x > 200 ? x / 1000 : x; }
+  function olcF(x) { return isFinite(x) ? String(Math.round(x * 100) / 100).replace('.', ',') : '—'; }
+  function olcumHukum(tpl, R) {
+    var L = alanlar(tpl, R).filter(function (a) { return a.tur === 'alan'; }), sat = {}, sira = [], O = [];
+    L.forEach(function (a) { var sk = a.ti + '.' + a.rid; if (!sat[sk]) { sat[sk] = []; sira.push(sk); } sat[sk].push(a); });
+    function hb(a) { return norm(a.h.b || ''); }
+    var ik3a = L.filter(function (a) { return /hesaplanan 3 fazl/.test(norm(a.h.l || '')); })[0], ik3 = ik3a ? olcKA(R.v[ik3a.k]) : NaN;
+    sira.forEach(function (sk) {
+      var row = sat[sk]; if (!row.some(function (a) { return a.h.b && !a.h.l; })) return;
+      function bul(re) { return row.filter(function (a) { return re.test(hb(a)); })[0]; }
+      function d(a) { return a ? R.v[a.k] : undefined; }
+      var sonuc = bul(/^sonuç/), ad = bul(/linye|ölçüm noktası|potansiyel dengeleme yapılan|izolasyon halısının|test istasyonu/), adMetin = ad && d(ad) ? '“' + String(d(ad)).trim() + '”' : (row[0] && row[0].sira ? row[0].sira + ' no.lu satır' : 'satır');
+      var hata = [], kotu = [], degerlendi = false;
+      /* İç tesisat: Ib ≤ In ≤ Iz, RCD süresi, Icu ≥ Ik3 */
+      var aIn = bul(/^[iı]n\s*\(a\)/), aIb = bul(/^[iı]b(\s|$)/), aIz = bul(/^[iı]z(\s|$)/), aTd = bul(/^tδ|açma zamanı tδ/), aIcu = bul(/^[iı]cu/);
+      var In = olcSayi(d(aIn)), Ib = olcSayi(d(aIb)), Iz = olcSayi(d(aIz)), Td = olcSayi(d(aTd)), Icu = olcKA(d(aIcu));
+      if (isFinite(In) && (isFinite(Ib) || isFinite(Iz))) {
+        degerlendi = true;
+        if (isFinite(Ib) && Ib > In) { hata.push('Ib (' + olcF(Ib) + ' A) > In (' + olcF(In) + ' A)'); kotu.push(aIb, aIn); }
+        if (isFinite(Iz) && In > Iz) { hata.push('In (' + olcF(In) + ' A) > Iz (' + olcF(Iz) + ' A)'); kotu.push(aIn, aIz); }
+      }
+      if (isFinite(Td)) { degerlendi = true; if (Td > 300) { hata.push('RCD açma süresi ' + olcF(Td) + ' ms > 300 ms'); kotu.push(aTd); } }
+      if (isFinite(Icu) && isFinite(ik3)) { degerlendi = true; if (ik3 > Icu) { hata.push('Ik3 (' + olcF(ik3) + ' kA) > Icu (' + olcF(Icu) + ' kA)'); kotu.push(aIcu); } }
+      /* Topraklama: Zx ≤ Zs (Zs boşsa U0/Ia) */
+      var aZx = bul(/^ölçülen değer/), aZs = bul(/^sınır değer/), aIa = bul(/açma akımı [iı]a/);
+      var Zx = olcSayi(d(aZx)), Zs = olcSayi(d(aZs)), Ia = olcSayi(d(aIa));
+      if (!isFinite(Zs) && isFinite(Ia) && Ia > 0) Zs = 230 / Ia;
+      if (isFinite(Zx) && isFinite(Zs)) { degerlendi = true; if (Zx > Zs) { hata.push('ölçülen ' + olcF(Zx) + ' Ω > sınır ' + olcF(Zs) + ' Ω'); kotu.push(aZx); } }
+      /* Potansiyel dengeleme kesitleri */
+      var aPd = row.filter(function (a) { return /^potansiyel dengeleme iletkeni kesiti/.test(hb(a)); })[0], aTpd = bul(/tamamlayıcı potansiyel dengeleme iletkeni kesiti/);
+      var Pd = olcSayi(d(aPd)), Tpd = olcSayi(d(aTpd));
+      if (isFinite(Pd)) { degerlendi = true; if (Pd < 6 || Pd > 25) { hata.push('PD kesiti ' + olcF(Pd) + ' mm² (6–25 mm² olmalı)'); kotu.push(aPd); } }
+      if (isFinite(Tpd)) { degerlendi = true; if (Tpd < 4) { hata.push('tamamlayıcı PD kesiti ' + olcF(Tpd) + ' mm² < 4 mm²'); kotu.push(aTpd); } }
+      /* Zemin izolasyonu */
+      var aZi = bul(/zemin izolasyon direnci/), Zi = olcSayi(d(aZi));
+      if (isFinite(Zi)) { degerlendi = true; if (Zi <= 50) { hata.push('zemin izolasyon direnci ' + olcF(Zi) + ' kΩ ≤ 50 kΩ'); kotu.push(aZi); } }
+      /* Katodik koruma: OFF potansiyeli */
+      var aOff = bul(/off" potansiyel|off potansiyel/), aKr = bul(/koruma kriteri/), Off = olcSayi(d(aOff));
+      if (isFinite(Off) && aKr) { O.push({ dol: aKr.k, metin: Math.abs(Off) >= 850 ? 'Evet' : 'Hayır', satir: sk }); if (Math.abs(Off) < 850) { hata.push('OFF potansiyeli ' + olcF(Off) + ' mV (−850 mV kriteri sağlanmıyor)'); kotu.push(aOff); } degerlendi = true; }
+      if (!degerlendi) return;
+      var tanim = (aPd || aTpd || aZi) ? 'Kontrol noktası ' : aZx ? 'Topraklama ölçüm noktası ' : aOff ? 'Test istasyonu ' : 'Linye ';
+      O.push({ satir: sk, kotu: kotu.filter(Boolean).map(function (a) { return a.k; }), iyi: !hata.length, sonuc: sonuc ? sonuc.k : null,
+        sonucMetin: hata.length ? 'Uygun değil' : 'Uygun', detay: hata.join('; '), madde: hata.length ? tanim + adMetin + ': ' + hata.join('; ') : null, id: 'olc.' + sk });
+    });
+    return O;
+  }
   function kusurListe(tpl, R) {       // Uygun Değil işaretli maddeler (otomatik) + elle eklenenler
     var L = []; R.ks = R.ks || {};
     alanlar(tpl, R).forEach(function (a) {
@@ -3223,6 +3276,7 @@ window.TuelsanRaporSablon = {"ic-tesisat":{"id":"ic-tesisat","ad":"Elektrik İç
       if (!((h.dv && UD_DEGER[v]) || (h.dg === 2 && v === 'X'))) return;
       L.push({ id: a.k, madde: h.dg ? satirEtiketi(tpl, a) : (h.l || satirEtiketi(tpl, a)), e: R.ks[a.k] || (R.ks[a.k] = {}), oto: true });
     });
+    try { olcumHukum(tpl, R).forEach(function (x) { if (x.madde) L.push({ id: x.id, madde: x.madde, e: R.ks[x.id] || (R.ks[x.id] = {}), oto: true, olc: true }); }); } catch (e) {}
     (R.km || []).forEach(function (m) { L.push({ id: m.id, madde: m.m, e: m, man: true }); });
     return L;
   }
@@ -3714,6 +3768,16 @@ window.TuelsanRaporSablon = {"ic-tesisat":{"id":"ic-tesisat","ad":"Elektrik İç
       var U = tutarsizliklar(tpl, R), ub = GOV.querySelector('#rpUyari');
       if (ub) { ub.hidden = !U.length; ub.innerHTML = ''; if (U.length) { ub.appendChild(el('b', { class: 'rp-uyari', text: '⚠ ' + U.length + ' tutarsızlık (indirmeyi engellemez, kontrol edin)' })); U.forEach(function (u) { var b = el('button', { type: 'button', class: 'rp-d', text: u.m }); b.style.textAlign = 'left'; b.addEventListener('click', function () { var t = GOV.querySelector('[data-hk="' + u.k + '"]'); if (t) { t.scrollIntoView({ block: 'center' }); var i = t.querySelector('input,textarea'); if (i) i.focus(); } }); ub.appendChild(b); }); } }
       R._uyari = U.length;
+      try {
+        R.oa = R.oa || {}; GOV.querySelectorAll('.rp-olc-kotu,.rp-olc-iyi').forEach(function (t) { t.classList.remove('rp-olc-kotu', 'rp-olc-iyi'); });
+        olcumHukum(tpl, R).forEach(function (x) {
+          (x.kotu || []).forEach(function (k) { var t = GOV.querySelector('[data-hk="' + k + '"]'); if (t) t.classList.add('rp-olc-kotu'); });
+          var hedef = x.dol || x.sonuc, metin = x.dol ? x.metin : x.sonucMetin; if (!hedef) return;
+          var mevcut = R.v[hedef] || '';
+          if (!mevcut || mevcut === R.oa[hedef]) { R.v[hedef] = metin; R.oa[hedef] = metin; var gi = GOV.querySelector('[data-k="' + hedef + '"]'); if (gi && gi.value !== metin) gi.value = metin; }
+          var td = GOV.querySelector('[data-hk="' + hedef + '"]'); if (td) { td.classList.add(x.iyi === false || metin === 'Hayır' ? 'rp-olc-kotu' : 'rp-olc-iyi'); td.title = x.detay ? x.detay + ' (ayrıntı kusur açıklamalarına eklendi)' : 'Ölçümlere göre otomatik değerlendirildi'; }
+        });
+      } catch (e) {}
       if (R._kusurYenile) R._kusurYenile(); sonucEl.forEach(function (q) { q.e.textContent = sonucMetni(tpl, R, q.x); });
       GOV.querySelectorAll('td.bos').forEach(function (t) { t.classList.remove('bos'); });
       d.eksik.forEach(function (a) { var t = GOV.querySelector('[data-hk="' + a.k + '"]'); if (t) t.classList.add('bos'); });
