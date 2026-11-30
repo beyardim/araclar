@@ -516,5 +516,6 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { yedekUyari(); takvimRozet(); } });
   setInterval(function () { if (!acik && !document.querySelector('#raporSayfa:not([hidden])')) { yedekUyari(); takvimRozet(); } }, 15000);
 
+  window.BeyEkAraclar = { el: el, n: n, f: f, para: para, esc: esc, oku: oku, yaz: yaz, kimlik: kimlik, bugun: bugun, tarihCoz: tarihCoz, tarihYaz: tarihYaz, gunFark: gunFark, indir: indir, kopyala: kopyala, ekranAc: ekranAc, ekranKapat: ekranKapat, kart: kart, alan: alan, girdi: girdi, secim: secim, dug: dug, sonucKutu: sonucKutu, durumKutu: durumKutu, yazdir: yazdir, kayitPaneli: kayitPaneli, sesDug: sesDug, raporAc: raporAc, takvimKayitlari: takvimKayitlari, SIGORTA: SIGORTA, KESIT: KESIT, IZ_PVC: IZ_PVC, sonraki: sonraki, kesitYaz: kesitYaz, RAP: RAP, DBR: DBR };
   window.BeyEk = { yuklemeCetveli: yuklemeCetveli, gerilimZinciri: gerilimZinciri, aydinlatma: aydinlatma, bakimTakvimi: bakimTakvimi, tesisGecmisi: tesisGecmisi, teklif: teklif, takvimKayitlari: takvimKayitlari, yuklemeHesap: yuklemeHesap, teklifHesap: teklifHesap, ufBul: ufBul, tumYedek: tumYedek, temaUygula: temaUygula, ekranKapat: ekranKapat };
 })();
