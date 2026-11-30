@@ -45,6 +45,40 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-
 .bh-tablo th:first-child,.bh-tablo td:first-child{text-align:left}
 .bh-tablo tr.sec td{background:var(--accent-soft);font-weight:600}
 @media (max-width:520px){.bh-son strong{font-size:18px}}
+</style><style id="bey-liste-stil">
+#raporSayfa .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--marka,#0b5fff);background:var(--marka,#0b5fff);color:#fff;font:600 14px/1.2 "Segoe UI",system-ui,-apple-system,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:filter .15s,background .15s}
+#raporSayfa .btn:hover{filter:brightness(1.06)}#raporSayfa .btn:active{filter:brightness(.94)}
+#raporSayfa .btn.sm{min-height:38px;padding:7px 13px;font-size:13.5px}
+#raporSayfa .btn.ikincil{background:#fff;color:#1d2433;border-color:#d9dee8}
+#raporSayfa .btn.ikincil:hover{border-color:var(--marka,#0b5fff);filter:none}
+#raporSayfa .btn.dan{background:#fff;color:#b3261e;border-color:#efb1ab}
+#raporSayfa .btn.dan[data-sil-evet]{background:#c0392b;color:#fff;border-color:#c0392b}
+#raporSayfa .btn:disabled{opacity:.45;cursor:default}
+#raporSayfa .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.01em;line-height:1}
+#raporSayfa .chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+#raporSayfa .chip.info{background:#eef1f6;color:#4a5468}
+#raporSayfa .chip.warn{background:#fff3df;color:#9a5b00}
+#raporSayfa .chip.ok{background:#e4f5ea;color:#14713d}
+#raporSayfa .rp-kayit-izgara{display:grid;gap:12px}
+#raporSayfa .ku-kart{position:relative;display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid #d9dee8;border-radius:14px;padding:14px 16px 12px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.05);transition:border-color .15s,box-shadow .15s}
+#raporSayfa .ku-kart:hover{border-color:var(--marka,#0b5fff);box-shadow:0 2px 12px rgba(16,24,40,.09)}
+#raporSayfa .ku-kart .ku-ac{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:inherit;background:transparent;opacity:0;cursor:pointer;z-index:0}
+#raporSayfa .ku-kart>*:not(.ku-ac){position:relative;z-index:1;pointer-events:none}
+#raporSayfa .ku-kart .ku-islem,#raporSayfa .ku-kart .ku-islem *,#raporSayfa .ku-kart .rp-sec-kut,#raporSayfa .ku-kart .rp-sec-kut *{pointer-events:auto}
+#raporSayfa .ku-ust{display:flex;align-items:center;gap:8px}
+#raporSayfa .ku-kart .rp-sec-kut{margin-left:auto;padding:4px 8px;border-radius:8px;color:#4a5468;font-size:12.5px}
+#raporSayfa .ku-kart .rp-sec-kut input{width:18px;height:18px}
+#raporSayfa .ku-kart h4{margin:0;font-size:16px;line-height:1.3;color:#1d2433}
+#raporSayfa .ku-asama{display:flex;align-items:center;gap:10px}
+#raporSayfa .hazir-bar{flex:1;height:7px;border-radius:999px;background:#e8ecf2;overflow:hidden}
+#raporSayfa .hazir-bar>i{display:block;height:100%;min-width:0;border-radius:inherit;background:linear-gradient(90deg,var(--marka,#0b5fff),#3d8bff)}
+#raporSayfa .ku-asama .note{font-size:12.5px;color:#4a5468;white-space:nowrap;font-variant-numeric:tabular-nums}
+#raporSayfa .ku-alt{margin:0;font-size:13.5px;color:#4a5468}
+#raporSayfa .ku-say{display:flex;gap:8px;font-size:12px;color:#6b7280}
+#raporSayfa .ku-zaman::before{content:"🗓 "}
+#raporSayfa .ku-islem{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px;padding-top:12px;border-top:1px solid #eef1f6}
+#raporSayfa .ku-islem .btn.ku-sil{margin-left:auto}
+@media (max-width:520px){#raporSayfa .ku-islem{display:grid;grid-template-columns:1fr 1fr}#raporSayfa .ku-islem .btn{width:100%}#raporSayfa .ku-islem .btn.ku-sil{margin-left:0}}
 </style><style id="bey-secim-stil">
 #raporSayfa .rp-dv{flex-wrap:wrap;gap:6px}
 #raporSayfa .rp-ses-sar{display:flex;gap:8px;align-items:center}#raporSayfa .rp-ses-sar>input,#raporSayfa .rp-ses-sar>textarea{flex:1 1 auto;min-width:0}#raporSayfa .rp-ses-sar>.rp-ses{flex:none}
