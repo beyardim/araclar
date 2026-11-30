@@ -1,0 +1,89 @@
+/* BEY PROJE — eklenti ekranları */
+.ek-ust-sag{display:flex;gap:6px}
+.ek-kayit{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ek-kayit select{flex:1 1 220px;font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.bh-dug.ek-tehlike{color:#b3261e;border-color:#efb1ab}
+.ek-kaydir{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ek-tablo{width:100%;border-collapse:collapse;font-size:14px}
+.ek-tablo th{font-size:12px;font-weight:600;color:var(--ink-2);text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ek-tablo td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ek-tablo input,.ek-tablo select{width:100%;min-width:0;font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:7px 8px}
+.ek-tablo td.ek-dar{width:84px}
+.ek-sag{text-align:right!important;white-space:nowrap}
+.ek-koyu{font-weight:600;font-variant-numeric:tabular-nums}
+.ek-sil-td{width:36px;text-align:center}
+.ek-x{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:#b3261e;font-size:18px;line-height:1;cursor:pointer}
+.bh-son div.ek-vurgu{background:var(--accent);color:#fff}.bh-son div.ek-vurgu small{color:rgba(255,255,255,.8)}
+.bh-son div.ek-kirmizi{background:#fdecec}.bh-son div.ek-kirmizi strong{color:#b3261e}
+.bh-son div.ek-turuncu{background:#fff3df}.bh-son div.ek-turuncu strong{color:#9a5b00}
+.ek-not-sar{display:flex;gap:8px;align-items:flex-start}
+.ek-not-sar textarea{flex:1;min-width:0;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.ek-ic .rp-ses{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:50%;background:transparent;font-size:18px;cursor:pointer}
+.ek-ic .rp-ses.ac{background:#c0392b;color:#fff}
+@media (max-width:640px){
+  .ek-giris thead{display:none}
+  .ek-giris,.ek-giris tbody{display:block}
+  .ek-giris tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:12px 0;border-bottom:1px solid var(--line);position:relative}
+  .ek-giris td{display:block;border:0;padding:0;width:auto!important}
+  .ek-giris td[data-et]::before{content:attr(data-et);display:block;font-size:11.5px;color:var(--ink-2);margin-bottom:3px}
+  .ek-giris td:first-child{grid-column:1/-1;padding-right:40px}
+  .ek-giris td.ek-sag{grid-column:1/-1;text-align:left!important;font-size:15px}
+  .ek-giris td.ek-sag::before{content:'Toplam: ';font-weight:400;color:var(--ink-2)}
+  .ek-giris td.ek-sil-td{position:absolute;top:30px;right:0;width:auto}
+}
+/* takvim */
+.ek-satir{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ek-satir:last-child{border-bottom:0}
+.ek-tarih{flex:none;width:92px;display:flex;flex-direction:column;padding:6px 8px;border-radius:10px;background:var(--surface-2);text-align:center}
+.ek-tarih b{font-size:13.5px;font-variant-numeric:tabular-nums}.ek-tarih small{font-size:11.5px;color:var(--ink-2)}
+.ek-gecmis .ek-tarih{background:#fdecec}.ek-gecmis .ek-tarih small{color:#b3261e;font-weight:600}
+.ek-yakin .ek-tarih{background:#fff3df}.ek-yakin .ek-tarih small{color:#9a5b00;font-weight:600}
+.ek-bilgi{flex:1;min-width:0;display:flex;flex-direction:column}
+.ek-bilgi b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis}.ek-bilgi small{font-size:12.5px;color:var(--ink-2)}
+.etk.ek-etk-kirmizi{background:#fdecec;color:#b3261e}.etk.ek-etk-turuncu{background:#fff3df;color:#9a5b00}
+/* geçmiş */
+.ek-rapor-listesi{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.ek-cip{font:inherit;font-size:12.5px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
+.ek-gecmis td,.ek-gecmis th{white-space:nowrap}.ek-gecmis td:first-child{white-space:normal;min-width:180px}
+.ek-gecmis td.ek-dikkat{color:#b3261e;font-weight:700}
+/* yedek ve alt çubuk */
+.ek-yedek{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 0;padding:12px 14px;border-radius:12px;background:#fff3df;color:#5c3a00;font-size:14px;line-height:1.45}
+.ek-yedek span{flex:1 1 240px}.ek-yedek-dug{display:flex;gap:8px}
+.ek-alt-cubuk{display:flex;gap:8px;flex-wrap:wrap;margin:24px 4px 0}
+/* yazdırma */
+.ek-baski{display:none}
+@media print{
+  body.ek-baski-acik>*:not(.ek-baski){display:none!important}
+  body.ek-baski-acik{background:#fff!important;overflow:visible!important}
+  html.ek-koyu-tema body.ek-baski-acik{filter:none!important}
+  .ek-baski{display:block;color:#111;font:11pt/1.4 "Segoe UI",Arial,sans-serif}
+  @page{size:A4;margin:16mm 14mm}
+}
+.ek-baski-ust{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #00205b;padding-bottom:6px;margin-bottom:14px}
+.ek-baski-marka{font:800 18pt/1 "Segoe UI",Arial,sans-serif;color:#00205b;letter-spacing:.04em}.ek-baski-alt{font-size:9.5pt;color:#444}
+.ek-baski h1{font-size:15pt;margin:0 0 12px;color:#00205b}
+.ek-baski table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:10pt}
+.ek-baski th,.ek-baski td{border:1px solid #bbb;padding:5px 7px;text-align:left;vertical-align:top}
+.ek-baski thead th{background:#eef1f6}
+.ek-baski td.s{text-align:right;white-space:nowrap}
+.ek-baski table.ozet th{width:45%;background:#f6f7f9}
+.ek-baski table.ozet.sag{width:55%;margin-left:auto}.ek-baski table.ozet td{text-align:right}
+.ek-baski table.ozet tr.top th,.ek-baski table.ozet tr.top td{font-weight:800;background:#00205b;color:#fff}
+.ek-baski table.bilgi th{width:16%;background:#f6f7f9}
+.ek-baski .k{color:#666;font-size:9pt}.ek-baski .not{font-size:10pt;color:#333}
+.ek-baski .imza{display:flex;justify-content:space-between;margin-top:36px;font-size:10pt}.ek-baski .imza div{width:42%;border-top:1px solid #999;padding-top:6px}
+.ek-baski-son{margin-top:20px;font-size:8.5pt;color:#777;border-top:1px solid #ddd;padding-top:6px}
+/* koyu tema */
+html.ek-koyu-tema{--bg:#0b1220;--surface:#141c2e;--surface-2:#1c2640;--ink:#e6eaf2;--ink-2:#a3adc2;--line:#2a3550;--accent:#5b8cff;--accent-soft:#1b2a4d;--shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
+html.ek-koyu-tema body{background:var(--bg);color:var(--ink)}
+html.ek-koyu-tema .ust{background:#0f1a33}
+html.ek-koyu-tema .bh-ust{background:#0f1a33}
+html.ek-koyu-tema .bh-dug.ana{background:#3b6cf0;border-color:#3b6cf0}
+html.ek-koyu-tema .bh-durum.iyi{background:#12301f;color:#a7e4bd}html.ek-koyu-tema .bh-durum.kotu{background:#3a1717;color:#f3b2ab}html.ek-koyu-tema .bh-durum.bilgi{background:#1b2a4d;color:#c9d7ff}
+html.ek-koyu-tema .ek-yedek{background:#3a2a0e;color:#ffd9a0}
+html.ek-koyu-tema .bh-son div.ek-kirmizi{background:#3a1717}html.ek-koyu-tema .bh-son div.ek-turuncu{background:#3a2a0e}
+html.ek-koyu-tema .ek-gecmis .ek-tarih{background:#3a1717}html.ek-koyu-tema .ek-yakin .ek-tarih{background:#3a2a0e}
+html.ek-koyu-tema .bh-durum.iyi,html.ek-koyu-tema .bh-durum.kotu{border:0}
+/* Rapor ekranı çok sayıda sabit açık renk kullandığı için koyu temada renkleri ters çeviriyoruz; fotoğraf ve imzalar düzeltilir. */
+html.ek-koyu-tema #raporSayfa{filter:invert(.92) hue-rotate(180deg)}
+html.ek-koyu-tema #raporSayfa img,html.ek-koyu-tema #raporSayfa canvas,html.ek-koyu-tema #raporSayfa video{filter:invert(1) hue-rotate(180deg)}
