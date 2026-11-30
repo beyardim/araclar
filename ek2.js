@@ -173,6 +173,7 @@
       var not = el('textarea', { rows: '3', placeholder: 'Tespitler, yapılan işler, müşteriye bildirilenler…' }); not.value = Z.not || ''; not.addEventListener('input', function () { Z.not = not.value; ygKaydet(Z); });
       g.appendChild(kart('Not', [el('div', { class: 'ek-not-sar' }, [not, A.sesDug(not)])]));
       var fl = el('div', { class: 'ek-yg-foto' }), fi = el('input', { type: 'file', accept: 'image/*', multiple: '', style: 'display:none' });
+      var fk = el('input', { type: 'file', accept: 'image/*', capture: 'environment', style: 'display:none' });
       function fotoCiz() {
         fl.innerHTML = '';
         (Z.foto || []).forEach(function (id, i) {
@@ -180,9 +181,10 @@
           fl.appendChild(el('div', { class: 'ek-yg-f' }, [im, el('button', { type: 'button', class: 'ek-x', text: '×', 'aria-label': 'Fotoğrafı sil', on: { click: function () { fotoSil(id); Z.foto.splice(i, 1); ygKaydet(Z); fotoCiz(); } } })]));
         });
       }
-      fi.addEventListener('change', function () { var L = Array.prototype.slice.call(fi.files); L.reduce(function (p, file) { return p.then(function () { return resimKucult(file).then(function (v) { var id = 'yg' + A.kimlik(); return fotoYaz(id, v).then(function () { (Z.foto = Z.foto || []).push(id); }); }); }); }, Promise.resolve()).then(function () { ygKaydet(Z); fi.value = ''; fotoCiz(); }); });
+      function fotoAl(fi) { var L = Array.prototype.slice.call(fi.files); L.reduce(function (p, file) { return p.then(function () { return resimKucult(file).then(function (v) { var id = 'yg' + A.kimlik(); return fotoYaz(id, v).then(function () { (Z.foto = Z.foto || []).push(id); }); }); }); }, Promise.resolve()).then(function () { ygKaydet(Z); fi.value = ''; fotoCiz(); }); }
+      fi.addEventListener('change', function () { fotoAl(fi); }); fk.addEventListener('change', function () { fotoAl(fk); });
       fotoCiz();
-      g.appendChild(kart('Fotoğraflar', [fl, fi, el('div', { class: 'bh-alt' }, [dug('📷 Fotoğraf ekle', function () { fi.click(); })])]));
+      g.appendChild(kart('Fotoğraflar', [fl, fi, fk, el('div', { class: 'bh-alt' }, [dug('📸 Fotoğraf çek', function () { fk.click(); }, 'ana'), dug('🖼 Galeriden ekle', function () { fi.click(); })])]));
       g.appendChild(el('div', { class: 'bh-alt' }, [dug('Kaydet ve listeye dön', function () { ygKaydet(Z); ygZiyaret(); }, 'ana'), dug('Bu ziyareti sil', function () { if (!confirm('Bu ziyaret kaydı silinsin mi?')) return; var h = ygZiyaretler(); (Z.foto || []).forEach(fotoSil); delete h[Z.id]; yaz('yg-ziyaret', h); ygZiyaret(); }, 'ek-tehlike')]));
       ygKaydet(Z);
     });
