@@ -12,7 +12,7 @@ self.addEventListener('fetch', function (e) {
   var r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin) return;
   var yol = new URL(r.url).pathname, sayfa = r.mode === 'navigate' || /\/(index\.html)?$/.test(yol);
-  if (sayfa || /\.(js|css|webmanifest)$/.test(yol)) {
+  if (sayfa || /\.(js|css|webmanifest|json)$/.test(yol)) {
     /* Önce ağ: güncellemeler hemen gelsin; ağ yoksa önbellek */
     e.respondWith(fetch(r, { cache: 'no-store' }).then(function (y) {
       var k = y.clone(); caches.open(SURUM).then(function (c) { c.put(sayfa ? './index.html' : r, k); }); return y;
