@@ -148,3 +148,30 @@ html.ek-koyu-tema .ek-yg-tesis{background:#2a2110;border-color:#6b4b16}html.ek-k
 .ek-cihaz-iyi .ek-cihaz-etk{background:#e4f5ea;color:#14713d}.ek-cihaz-yakin .ek-cihaz-etk{background:#fff3df;color:#9a5b00}.ek-cihaz-gecti .ek-cihaz-etk{background:#fdecec;color:#b3261e}
 .etk.ek-etk-uyari{background:#fdecec!important;color:#b3261e!important}
 .ek-damga{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 6px;font-size:13.5px}.ek-damga label{display:flex;align-items:center;gap:6px;cursor:pointer}.ek-damga input{width:18px;height:18px}
+/* ---- ek5 ---- */
+.ek-gy-tablo tr.ek-gy-kotu td{background:#fdecec}.ek-gy-tablo tr.ek-gy-eksik td{background:#fff3df}.ek-gy-tablo tr.ek-gy-iyi td{background:#e4f5ea}
+html.ek-koyu-tema .ek-gy-tablo tr td{color:#111}
+#raporSayfa input.ek-gy-kotu{outline:2px solid #e69500!important;background:#fff6e5!important}
+#raporSayfa input[data-gy]::placeholder{color:#8a94a6;font-style:italic}
+.ek-pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 10px}
+.ek-ses-panel{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:2147483300;width:min(520px,calc(100vw - 20px));background:#0f1b33;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.ek-ses-ust{display:flex;justify-content:space-between;align-items:center;gap:8px}.ek-ses-durum{font-size:15px}
+.ek-ses-mod{display:flex;border:1px solid #3b4a6b;border-radius:999px;overflow:hidden}.ek-ses-mod button{font:inherit;font-size:12.5px;background:none;color:#cfd8ea;border:0;padding:5px 10px;cursor:pointer}.ek-ses-mod button.ac{background:#ffb300;color:#111;font-weight:700}
+.ek-ses-hedef{margin-top:6px;color:#ffd36b;font-weight:600}.ek-ses-son{margin-top:4px;color:#cfd8ea;font-style:italic}.ek-ses-islem{margin-top:2px;color:#8ee3ad;font-weight:600;min-height:1.2em}
+.ek-ses-alt{display:flex;gap:6px;margin-top:8px}.ek-ses-alt button{flex:1;font:inherit;font-size:13.5px;padding:8px;border-radius:10px;border:1px solid #3b4a6b;background:#1c2a49;color:#fff;cursor:pointer}.ek-ses-alt button.ana{background:#c0392b;border-color:#c0392b}
+.ek-ses-ipucu{display:block;margin-top:6px;color:#8d9ab5;font-size:11.5px}
+#raporSayfa .ek-ses-sec{outline:3px solid #ffb300!important;outline-offset:1px}
+.ek-sekme{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.ek-sekme button{font:inherit;font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}.ek-sekme button.ac{background:#00205b;border-color:#00205b;color:#fff}
+.ek-th-on{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff}.ek-th-on svg{display:block;min-width:720px;width:100%;height:auto}
+@media print{.ek-th-baski .ek-th-sayfa{break-after:page;page-break-after:always}.ek-th-baski .ek-th-sayfa:last-child{break-after:auto;page-break-after:auto}.ek-th-baski svg{width:100%;height:auto;max-height:196mm}}
+.ek-harita{height:58vh;min-height:320px;border-radius:12px;overflow:hidden;border:1px solid var(--line);z-index:0}
+.ek-harita-not{margin-top:8px}
+.ek-yer{border:1px solid var(--line);border-left:5px solid #6b7280;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.ek-yer-gecti{border-left-color:#c0392b}.ek-yer-yakin{border-left-color:#e69500}.ek-yer-iyi{border-left-color:#1f9d55}
+.ek-yer-bas{display:flex;flex-direction:column}.ek-yer-bas small{color:var(--muted,#5b6475)}
+.ek-yer-dug{display:flex;flex-wrap:wrap;gap:6px}.ek-yer-dug a.bh-dug{text-decoration:none;display:inline-flex;align-items:center}
+.ek-yer-k{color:var(--muted,#5b6475);font-variant-numeric:tabular-nums}
+.ek-konum-gir{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.ek-rota-sec{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin-bottom:8px}.ek-rota-sec label{display:flex;gap:8px;align-items:center;cursor:pointer}.ek-rota-sec i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.ek-rota-no{background:#00205b;color:#fff;border-radius:50%;font:700 12px/22px system-ui;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+a.bh-dug.ana{text-decoration:none;display:inline-flex}
