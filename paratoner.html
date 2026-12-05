@@ -102,8 +102,16 @@ td.n,th.n{text-align:end;white-space:nowrap}
 <label>Bina yüksekliği H (m)<input id="H" inputmode="decimal"></label>
 <label class="Lf">Kesik köşe boyu a (m)<input id="na" inputmode="decimal" title="Sağ üst köşeden x yönünde kesilen boy"></label>
 <label class="Lf">Kesik köşe eni b (m)<input id="nb" inputmode="decimal" title="Sağ üst köşeden y yönünde kesilen en"></label>
+<label>Ana çatı kotu (m)<input id="z0" inputmode="decimal" title="Ek çatı bölümleriyle aynı referansa göre"></label>
 <label>Çatıdaki en yüksek obje (m)<input id="ho" inputmode="decimal" title="Asansör kulesi, baca, klima vb. — çatı üstü yüksekliği"></label>
 </div>
+<h3>Çatı bölümleri ve vaziyet planı</h3>
+<p class="mut" style="margin:0 0 8px">Farklı kotlu bloklar veya çatılar için bölüm ekleyin ya da AutoCAD vaziyet planınızdan (DXF) bina dış hatlarını alın. Aktif paratoner kapsaması her bölümün kendi kotuna göre kontrol edilir.</p>
+<div id="parList"></div>
+<div class="row"><button class="btn" type="button" id="parEkle">+ Dikdörtgen bölüm</button><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Vaziyet DXF'i seç<input type="file" id="vzDosya" accept=".dxf" style="display:none"></label><button class="btn" type="button" id="anaGeri">Ana çatıyı kullan</button></div>
+<div id="vzKutu" class="hid" style="margin-top:8px"><div class="grid"><label>Bina katmanı<select id="vzKat" multiple size="5" style="min-height:110px"></select></label><label>Çizim birimi<select id="vzBir"><option value="1">metre</option><option value="0.01">santimetre</option><option value="0.001">milimetre</option></select></label><label>En küçük alan (m²)<input id="vzMin" inputmode="decimal" value="20"></label></div><div class="row"><button class="btn p" type="button" id="vzAl">Binaları içe al</button></div></div>
+<p class="mut" id="vzDurum"></p>
+<input type="hidden" id="parca"><input type="hidden" id="anaYok"><input type="hidden" id="vzOff">
 <p class="mut" id="ornek">İl ve yapı türünü seçip ölçüleri girmeniz çoğu iş için yeterli; katsayılar 2. bölümde değiştirilebilir. Orajlı gün sayısı MGM 1970–2003 haritasındaki bandın üst değeridir. Projeler bu cihazda saklanır.</p>
 </details>
 
@@ -148,6 +156,7 @@ td.n,th.n{text-align:end;white-space:nowrap}
 </div>
 <div id="mEse" class="grid">
 <label>Hesap esası<select id="eseEd"><option value="csb">ÇŞB şartnamesi (D: 20/45/60 m)</option><option value="n11">NF C 17-102:2011 (D: 20/30/45/60 m)</option></select></label>
+<label>Katalogdan seç<select id="katSec"></select></label>
 <label>Paratoner modeli<input id="model" placeholder="ör. piezoelektrik, marka/model"></label>
 <label>ΔT (µs) · üretici verisi<input id="dT" inputmode="decimal" title="Üretici test raporundaki erken akış süresi; 2011 sürümünde en fazla 60 µs dikkate alınır"></label>
 <label>Uç yüksekliği çatı üstü (m)<input id="hm" inputmode="decimal"></label>
@@ -207,6 +216,7 @@ td.n,th.n{text-align:end;white-space:nowrap}
 
 <div class="grid">
 <label>Toprak özdirenci ρ (Ωm)<input id="rho" inputmode="decimal"></label>
+<div style="display:flex;align-items:end"><button class="btn" type="button" id="wenAl" style="width:100%">Wenner ölçümünden al</button></div>
 <label>Düzenleme<select id="tip"><option value="A">Tip A · her inişe elektrot</option><option value="B">Tip B · halka topraklayıcı</option></select></label>
 <label>Tip A elektrot<select id="elek"><option value="kz">Kazayağı (düşey çubuklar)</option><option value="k">Düşey kazık (sıra)</option><option value="s">Yatay şerit</option></select></label>
 <label>Elektrot çapı<select id="eCap"><option value="14">Ø14 mm</option><option value="16">Ø16 mm</option><option value="19">Ø19 mm</option><option value="20">Ø20 mm som bakır</option></select></label>
@@ -241,7 +251,12 @@ td.n,th.n{text-align:end;white-space:nowrap}
 <div class="row">
 <button class="btn p" id="bPrint" type="button">Yazdır / PDF</button>
 <button class="btn" id="bCopy" type="button">Raporu kopyala</button>
+<button class="btn p" id="bRisk" type="button">Risk raporu (Word)</button>
+<button class="btn" id="bRiskP" type="button">Risk raporu yazdır / PDF</button>
+<button class="btn p" id="bForm" type="button">Bilgi formu (Word)</button>
+<button class="btn" id="bFormP" type="button">Bilgi formu yazdır / PDF</button>
 <button class="btn p" id="bDet" type="button">Detay paftası DXF</button>
+<label style="display:inline-grid">Parça detay ölçeği<select id="pOl"><option value="1">1:1</option><option value="5">5:1 (büyütülmüş)</option></select></label>
 <button class="btn" id="bDxf" type="button">Plan DXF</button>
 <button class="btn" id="bDxfC" type="button">DXF metnini kopyala</button>
 <button class="btn" id="bJson" type="button">Projeyi kopyala (JSON)</button>
@@ -251,6 +266,35 @@ td.n,th.n{text-align:end;white-space:nowrap}
 <p class="mut" id="stat" aria-live="polite"></p>
 <textarea id="jsonBox" class="hid" rows="5" style="width:100%;font:13px monospace;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px" placeholder="JSON'u buraya yapıştırın, sonra tekrar ‘JSON yapıştır’a basın"></textarea>
 <div class="doc" id="doc"></div>
+</details>
+
+<details class="card" id="muayene"><summary><h2>9 · Yıllık muayene</h2><span class="sum" id="sum-muayene"></span></summary>
+<p class="mut" style="margin-top:0">ÇŞB şartnamesi bakımın yılda bir yapılmasını ister: fiziki kontrol, süreklilik, topraklama direnci, korozyon, dalga bastırıcı, yapı bağlantıları ve etkinlik. Kayıtlar bu projeyle saklanır, bir sonraki muayene Bakım Takvimi'ne düşer.</p>
+<div class="grid">
+<label>Muayene tarihi<input id="mTar" type="date"></label>
+<label>Muayene eden<input id="mKisi"></label>
+<label>Ölçü aleti / kalibrasyon<input id="mCihaz" placeholder="marka, seri no, kalibrasyon tarihi"></label>
+<label>Hava / zemin durumu<input id="mHava" placeholder="ör. kuru, 18 °C"></label>
+</div>
+<h3>Kontrol listesi</h3><div id="mKontrol"></div>
+<h3>Ölçümler (her test klemensi)</h3>
+<div class="scroll"><table class="stack" id="mOlcum"></table></div>
+<label style="margin-top:10px">Notlar<textarea id="mNot" rows="3" style="width:100%;font:15px inherit;font-family:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px"></textarea></label>
+<div class="row"><button class="btn p" type="button" id="mKaydet">Muayeneyi kaydet</button><button class="btn" type="button" id="mWord">Muayene raporu (Word)</button><button class="btn" type="button" id="mYaz">Yazdır / PDF</button></div>
+<p class="mut" id="mDurum"></p>
+<div class="scroll"><table class="stack" id="mListe"></table></div>
+<input type="hidden" id="muay">
+</details>
+
+<details class="card" id="ayar"><summary><h2>10 · Ayarlar (tüm projeler)</h2><span class="sum" id="sum-ayar"></span></summary>
+<h3>DXF katman adları</h3><p class="mut" style="margin:0 0 6px">Boş bırakılan alan varsayılan adı kullanır. AutoCAD şablonunuzdaki adları yazın.</p><div class="grid" id="ayKat"></div>
+<h3>DXF blok adları</h3><div class="grid" id="ayBlok"></div>
+<h3>İl istasyon değerleri (orajlı gün)</h3><p class="mut" style="margin:0 0 6px">MGM istasyon değeri girilen illerde harita bandı yerine bu değer kullanılır. Kaynağı da yazın.</p>
+<div class="grid"><label>İl<select id="ayIl"></select></label><label>Orajlı gün<input id="ayIlV" inputmode="decimal"></label><label>Kaynak<input id="ayIlK" placeholder="ör. MGM istasyon verisi"></label><div style="display:flex;align-items:end"><button class="btn" type="button" id="ayIlE" style="width:100%">Ekle / güncelle</button></div></div>
+<div class="scroll"><table class="stack" id="ayIlT"></table></div>
+<h3>Ürün kataloğu (aktif paratoner)</h3>
+<div class="grid"><label>Marka / model<input id="ayKM"></label><label>ΔT (µs)<input id="ayKT" inputmode="decimal"></label><label>Birim fiyat ₺<input id="ayKF" inputmode="decimal"></label><div style="display:flex;align-items:end"><button class="btn" type="button" id="ayKE" style="width:100%">Kataloğa ekle</button></div></div>
+<div class="scroll"><table class="stack" id="ayKatT"></table></div>
 </details>
 
 <details class="card" id="kaynak"><summary><h2>Kaynaklar ve notlar</h2><span class="sum" id="sum-kaynak"></span></summary>
@@ -271,9 +315,9 @@ td.n,th.n{text-align:end;white-space:nowrap}
 <script>
 {
 const $=id=>document.getElementById(id);
-const IDS=['pAd','pAdres','pHaz','pTar','pNo','pMal','pAda','model','dCap','iTip','ekBas','boru','tkU','say','eCap','ka','kd','Rh','Rm','iyi','shp','L','W','na','nb','H','ho','rY','Td','ngF','Ngd','C1','C2y','C2c','C2m','C3','C4','C5','PLD','LF','rf','rp','hz','rt','PTA','nL','CI','CT','CE','LL','tz','lvlSel','eseEd','dT','hm','mx','my','Lh','farRule','fa','fl','hr','angSrc','angM','heq','hcon','mat','km','lsep','dsep','seb','nServ','il','pre','isc','rho','tip','elek','Lk','nk','Ls'];
+const IDS=['pAd','pAdres','pHaz','pTar','pNo','pMal','pAda','z0','parca','anaYok','vzOff','pOl','muay','model','dCap','iTip','ekBas','boru','tkU','say','eCap','ka','kd','Rh','Rm','iyi','shp','L','W','na','nb','H','ho','rY','Td','ngF','Ngd','C1','C2y','C2c','C2m','C3','C4','C5','PLD','LF','rf','rp','hz','rt','PTA','nL','CI','CT','CE','LL','tz','lvlSel','eseEd','dT','hm','mx','my','Lh','farRule','fa','fl','hr','angSrc','angM','heq','hcon','mat','km','lsep','dsep','seb','nServ','il','pre','isc','rho','tip','elek','Lk','nk','Ls'];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const SAMPLE={pAd:'Örnek depo binası',pAdres:'Kocaeli',pHaz:'Barış Efe Yardım · BEY PROJE',pTar:today(),pNo:'P-01',pMal:'',pAda:'',model:'Piezoelektrik aktif paratoner',dCap:'2"',iTip:'2x50',ekBas:'[]',boru:'2',tkU:'250',say:'0',eCap:'20',ka:'5',kd:'0.6',Rh:'10',Rm:'',iyi:'',shp:'d',na:'15',nb:'8',L:'40',W:'20',H:'12',ho:'2',rY:'nfc',Td:'20',ngF:'a',Ngd:'4',C1:'0.5',C2y:'o',C2c:'o',C2m:'',C3:'2',C4:'1',C5:'1',LF:'0.02',rf:'0.01',rp:'0.5',hz:'2',rt:'0.01',PTA:'1',nL:'2',CI:'0.5',CT:'1',CE:'0.5',LL:'1000',tz:'8760',lvlSel:'auto',eseEd:'csb',dT:'30',hm:'5',mx:'20',my:'10',Lh:'',farRule:'max',fa:'10',fl:'0.5',hr:'3',angSrc:'csb',angM:'45',mat:'cu',km:'1',lsep:'',heq:'1.5',hcon:'0.1',dsep:'1.5',seb:'tncs',nServ:'3',il:'Kocaeli',pre:'',isc:'35',PLD:'1',rho:'50',tip:'A',elek:'kz',Lk:'3.5',nk:'3',Ls:'10',method:'ese'};
+const SAMPLE={pAd:'Örnek depo binası',pAdres:'Kocaeli',pHaz:'Barış Efe Yardım · BEY PROJE',pTar:today(),pNo:'P-01',z0:'0',parca:'[]',anaYok:'',vzOff:'',pOl:'1',muay:'[]',pMal:'',pAda:'',model:'Piezoelektrik aktif paratoner',dCap:'2"',iTip:'2x50',ekBas:'[]',boru:'2',tkU:'250',say:'0',eCap:'20',ka:'5',kd:'0.6',Rh:'10',Rm:'',iyi:'',shp:'d',na:'15',nb:'8',L:'40',W:'20',H:'12',ho:'2',rY:'nfc',Td:'20',ngF:'a',Ngd:'4',C1:'0.5',C2y:'o',C2c:'o',C2m:'',C3:'2',C4:'1',C5:'1',LF:'0.02',rf:'0.01',rp:'0.5',hz:'2',rt:'0.01',PTA:'1',nL:'2',CI:'0.5',CT:'1',CE:'0.5',LL:'1000',tz:'8760',lvlSel:'auto',eseEd:'csb',dT:'30',hm:'5',mx:'20',my:'10',Lh:'',farRule:'max',fa:'10',fl:'0.5',hr:'3',angSrc:'csb',angM:'45',mat:'cu',km:'1',lsep:'',heq:'1.5',hcon:'0.1',dsep:'1.5',seb:'tncs',nServ:'3',il:'Kocaeli',pre:'',isc:'35',PLD:'1',rho:'50',tip:'A',elek:'kz',Lk:'3.5',nk:'3',Ls:'10',method:'ese'};
 let method='ese';
 const KEY='bey-paratoner-v4',PKEY='bey-paratoner-projeler',FKEY='bey-paratoner-fiyat';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -338,6 +382,9 @@ function calc(){
   if(lvl===0)r.msgs.push(['bad','E > 0,98: Düzey I + ek önlem. Dalga bastırıcı (B/C sınıfı) zorunlu; eşpotansiyel ve iç koruma önlemleri eklenmeli.']);
   if(lvl<=1)r.msgs.push(['note','Düzey 1 ve ek önlemli yapılarda dalga bastırıcı zorunludur (şartname 7.13).']);
   const P=2*(L+W);r.P=P;R=r;
+  r.z0=nz('z0',0);r.anaYok=$('anaYok').value==='1';
+  let ekP=[];try{ekP=JSON.parse($('parca').value||'[]').filter(q=>q&&q.pts&&q.pts.length>=3)}catch(x){}
+  r.parts=(r.anaYok&&ekP.length?[]:[{ad:'Ana çatı',pts:r.pts,z:r.z0}]).concat(ekP.map((q,i)=>({ad:q.ad||('Bölüm '+(i+1)),pts:q.pts,z:+q.z||0})));
   const mat=$('mat').value,K=KES[mat];r.K=K;
   let nDown=2,downLen=0,roofCond=0,krose=0,tops=0;
   if(method==='ese'){
@@ -346,19 +393,27 @@ function calc(){
     const hm=nz('hm',5),mx=Math.min(Math.max(nz('mx',L/2),0),L),my=Math.min(Math.max(nz('my',W/2),0),W);
     let ek=[];try{ek=JSON.parse($('ekBas').value||'[]').filter(b=>isFinite(+b.x)&&isFinite(+b.y)&&+b.h>0).map(b=>({x:+b.x,y:+b.y,h:+b.h}))}catch(x){}
     const heads=[{x:mx,y:my,h:hm}].concat(ek);
-    const edgeOf=(x,y)=>Math.min(...edges(r.pts).map(([a,b])=>{const q=closest(x,y,a,b);return Math.hypot(q[0]-x,q[1]-y)}));
+    const parts=r.parts;
+    const partOf=(x,y)=>{let best=null;for(const pr of parts){const ic=inPoly(x,y,pr.pts)||Math.min(...edges(pr.pts).map(([a,b])=>{const q=closest(x,y,a,b);return Math.hypot(q[0]-x,q[1]-y)}))<1e-6;if(ic&&(!best||pr.z>best.z))best=pr}return best};
+    const edgeOf=(x,y,pts)=>Math.min(...edges(pts).map(([a,b])=>{const q=closest(x,y,a,b);return Math.hypot(q[0]-x,q[1]-y)}));
     const LhIn=n('Lh');
-    heads.forEach((b,i)=>{b.Rp=RpF(b.h,D,dT);b.RpObj=ho>0?RpF(b.h-ho,D,dT):null;b.edge=edgeOf(b.x,b.y);b.Lh=i===0&&isFinite(LhIn)?LhIn:b.edge;b.nDown=(H>28||b.Lh>H)?2:1;
-      b.icinde=inPoly(b.x,b.y,r.pts)||b.edge<1e-6;b.dmax=Math.max(...r.pts.map(c=>Math.hypot(c[0]-b.x,c[1]-b.y)))});
+    heads.forEach((b,i)=>{const pr=partOf(b.x,b.y);b.part=pr;b.pts=pr?pr.pts:(parts[0]||{pts:r.pts}).pts;b.zb=pr?pr.z:r.z0;b.tip=b.zb+b.h;b.Hy=H+(b.zb-r.z0);
+      b.Rp=RpF(b.h,D,dT);b.RpObj=ho>0?RpF(b.h-ho,D,dT):null;b.edge=edgeOf(b.x,b.y,b.pts);b.Lh=i===0&&isFinite(LhIn)?LhIn:b.edge;b.nDown=(b.Hy>28||b.Lh>b.Hy)?2:1;
+      b.icinde=!!pr;b.dmax=Math.max(...b.pts.map(c=>Math.hypot(c[0]-b.x,c[1]-b.y)))});
     const dmax=heads[0].dmax,RpRoof=heads[0].Rp,RpObj=heads[0].RpObj,RpGround=RpF(hm+H,D,dT),Rp6=RpF(6,D,dT),edge=heads[0].edge,Lh=heads[0].Lh;
     // kapsama: çatı ızgarası
-    const st=Math.max(0.5,Math.min(L,W)/60);let top=0,acik=0;
-    for(let x=0;x<=L+1e-9;x+=st)for(let y=0;y<=W+1e-9;y+=st){if(!inPoly(Math.min(x,L-1e-6)+1e-7,Math.min(y,W-1e-6)+1e-7,r.pts))continue;top++;if(!heads.some(b=>Math.hypot(b.x-x,b.y-y)<=b.Rp+1e-9))acik++}
-    for(const c of r.pts){top++;if(!heads.some(b=>Math.hypot(b.x-c[0],b.y-c[1])<=b.Rp+1e-9))acik++}
+    const korur=(x,y,z)=>heads.some(b=>{const he=b.tip-z;return he>=2&&Math.hypot(b.x-x,b.y-y)<=RpF(he,D,dT)+1e-9});
+    let top=0,acik=0;r.partSonuc=[];
+    for(const pr of parts){const xs=pr.pts.map(q=>q[0]),ys=pr.pts.map(q=>q[1]),bx0=Math.min(...xs),bx1=Math.max(...xs),by0=Math.min(...ys),by1=Math.max(...ys);
+      const st=Math.max(0.5,Math.min(bx1-bx0,by1-by0)/40,Math.sqrt((bx1-bx0)*(by1-by0)/2500));let t=0,a=0;
+      for(let x=bx0;x<=bx1+1e-9;x+=st)for(let y=by0;y<=by1+1e-9;y+=st){const px=Math.min(x,bx1-1e-6)+1e-7,py=Math.min(y,by1-1e-6)+1e-7;if(!inPoly(px,py,pr.pts))continue;t++;if(!korur(px,py,pr.z))a++}
+      for(const c of pr.pts){t++;if(!korur(c[0],c[1],pr.z))a++}
+      top+=t;acik+=a;r.partSonuc.push({ad:pr.ad,z:pr.z,top:t,acik:a})}
     nDown=heads.reduce((s,b)=>s+b.nDown,0);
     Object.assign(r,{ed,eseLvl,D,dT,hm,mx,my,dmax,RpRoof,RpObj,RpGround,Rp6,Lh,edge,heads});
     r.cover=acik===0;
-    r.msgs.push([r.cover?'ok':'bad',heads.length===1?(r.cover?`Çatı düzleminde Rp = ${f(RpRoof,1)} m ≥ en uzak köşe ${f(dmax,1)} m: tüm çatı korunuyor.`:`Rp = ${f(RpRoof,1)} m < en uzak köşe ${f(dmax,1)} m: direği yükseltin, ΔT'yi büyütün veya başlık ekleyin.`):(r.cover?`${heads.length} başlık birlikte çatının tamamını koruyor.`:`${heads.length} başlıkla çatının yaklaşık %${f(100*acik/top,0)}'i korumasız; başlık ekleyin veya konumları değiştirin.`)]);
+    if(parts.length>1)r.partSonuc.forEach(s=>{if(s.acik)r.msgs.push(['bad',`${s.ad} (kot ${f(s.z,2)} m): yaklaşık %${f(100*s.acik/s.top,0)} korumasız.`])});
+    r.msgs.push([r.cover?'ok':'bad',heads.length===1&&parts.length===1?(r.cover?`Çatı düzleminde Rp = ${f(RpRoof,1)} m ≥ en uzak köşe ${f(dmax,1)} m: tüm çatı korunuyor.`:`Rp = ${f(RpRoof,1)} m < en uzak köşe ${f(dmax,1)} m: direği yükseltin, ΔT'yi büyütün veya başlık ekleyin.`):(r.cover?`${heads.length} başlık birlikte çatının tamamını koruyor.`:`${heads.length} başlıkla çatının yaklaşık %${f(100*acik/top,0)}'i korumasız; başlık ekleyin veya konumları değiştirin.`)]);
     heads.forEach((b,i)=>{const ad=heads.length>1?`Başlık ${i+1}: `:'';
       if(!b.icinde)r.msgs.push(['bad',ad+'Direk çatı dışında; konumu düzeltin.']);
       if(b.h-ho<1.5)r.msgs.push(['bad',ad+`Uç, en yüksek çatı objesinden ${f(b.h-ho,2)} m yukarıda; şartname en az 1,5 m ister.`]);
@@ -368,8 +423,8 @@ function calc(){
     if(hm<6)r.msgs.push(['note',`Şartname başlığın uçtan en az 6 m aşağıdaki yarıçap değerine göre konmasını ister; Rp(6 m) = ${f(Rp6,1)} m.`]);
     const iTip=$('iTip').value,ITXT={'2x50':'2×50 mm² som elektrolitik bakır',serit:'Cu şerit 30×2 mm (60 mm²)',yuv:'2×Ø8 mm som bakır yuvarlak',al:'Al 95 mm²',ozel:'Özel iniş kablosu 50 mm² (≤7 Ω, ≤35 nH/m)'};
     r.iletken=ITXT[iTip];
-    let kabloM=0;heads.forEach(b=>{const l1=H+b.Lh+b.h+1;kabloM+=b.nDown*l1*(iTip==='2x50'&&b.nDown===1?2:1)});
-    downLen=heads.reduce((s,b)=>s+b.nDown*(H+b.Lh+b.h+1),0);
+    let kabloM=0;heads.forEach(b=>{const l1=b.Hy+b.Lh+b.h+1;kabloM+=b.nDown*l1*(iTip==='2x50'&&b.nDown===1?2:1)});
+    downLen=heads.reduce((s,b)=>s+b.nDown*(b.Hy+b.Lh+b.h+1),0);
     krose=heads.reduce((s,b)=>s+b.nDown*(Math.ceil(H/kroseV(H))+Math.ceil(b.Lh/1)),0);
     if(iTip==='2x50'&&heads.some(b=>b.nDown===2))r.msgs.push(['note','İki iniş yapılan başlıkta şartnameye göre her iniş 1×50 mm² bakır olur.']);
     if(iTip==='al'&&H>0)r.msgs.push(['note','Alüminyum iniş iletkeni toprağa ve betona gömülmez; zemin altı bakırla devam eder.']);
@@ -582,7 +637,7 @@ function report(){
   const r=R,v=id=>esc($(id).value||'—');
   const mName={ese:'Aktif paratoner (ESE)',far:'Faraday kafesi',fra:'Franklin çubukları'}[r.method];
   $('doc').innerHTML=`<h3>Proje</h3><p>${v('pAd')}<br>${v('pAdres')}${$('pAda').value?' · Ada/parsel '+v('pAda'):''}${$('pMal').value?'<br>Mal sahibi: '+v('pMal'):''}<br>Hazırlayan: ${v('pHaz')} · ${v('pTar')} · Pafta ${v('pNo')}</p>
-<h3>Bina</h3><p>${r.isL?'L tipi, kesik köşe '+f(r.na)+' × '+f(r.nb)+' m; ':''}L × W × H = ${f(r.L)} × ${f(r.W)} × ${f(r.H)} m, çatı alanı ${f(r.roofA,0)} m², çatıda en yüksek obje ${f(r.ho)} m. Çevre ${f(r.P,1)} m.</p>
+<h3>Bina</h3><p>${r.parts.length>1?'Çatı bölümleri: '+r.parts.map(pr=>esc(pr.ad)+' (kot '+f(pr.z,2)+' m)').join(', ')+'. ':''}${r.isL?'L tipi, kesik köşe '+f(r.na)+' × '+f(r.nb)+' m; ':''}L × W × H = ${f(r.L)} × ${f(r.W)} × ${f(r.H)} m, çatı alanı ${f(r.roofA,0)} m², çatıda en yüksek obje ${f(r.ho)} m. Çevre ${f(r.P,1)} m.</p>
 <h3>Risk analizi (${r.rY==='nfc'?'NF C 17-102 basitleştirilmiş':'TS EN 62305-2, R1 basitleştirilmiş'})</h3><p>Td = ${f(r.Td,0)} gün → Ng = ${f(r.Ng,2)}.</p>${$('riskT').outerHTML.replace('id="riskT"','')}
 <h3>Yakalama sistemi: ${mName}</h3>${$('yakT').outerHTML.replace('id="yakT"','')}
 <h3>Yuvarlanan küre kontrolü</h3>${$('kureT').outerHTML.replace('id="kureT"','')}
@@ -598,15 +653,16 @@ ${r.method==='ese'?rpTablo(r):''}
 let geo=null;
 function draw(){
   const s=$('svg'),Wb=s.clientWidth,Hb=s.clientHeight;if(!Wb)return;const r=R;
-  let x0=0,y0=0,x1=r.L,y1=r.W;
-  if(r.method==='ese'){for(const b of r.heads){const c=Math.min(b.Rp,Math.max(r.L,r.W)*0.8);x0=Math.min(x0,b.x-c);x1=Math.max(x1,b.x+c);y0=Math.min(y0,b.y-c);y1=Math.max(y1,b.y+c)}}
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const pr of r.parts)for(const q of pr.pts){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}if(!isFinite(x0)){x0=0;y0=0;x1=r.L;y1=r.W}
+  if(r.method==='ese'){const ext=Math.max(x1-x0,y1-y0);for(const b of r.heads){const c=Math.min(b.Rp,ext*0.8);x0=Math.min(x0,b.x-c);x1=Math.max(x1,b.x+c);y0=Math.min(y0,b.y-c);y1=Math.max(y1,b.y+c)}}
   const pad=26,sc=Math.min((Wb-2*pad)/(x1-x0),(Hb-2*pad)/(y1-y0));
   const ox=(Wb-(x1-x0)*sc)/2-x0*sc,oy=(Hb+(y1-y0)*sc)/2+y0*sc;
   const X=x=>ox+x*sc,Y=y=>oy-y*sc;geo={X,Y,sc,ox,oy};
   const st=getComputedStyle(document.body),ink=st.color,acc=st.getPropertyValue('--acc')||'#d10d57',mut=st.getPropertyValue('--mut');
   let g=`<defs><clipPath id="cp"><rect x="0" y="0" width="${Wb}" height="${Hb}"/></clipPath></defs><g clip-path="url(#cp)">`;
   if(r.method==='ese'){for(const b of r.heads){g+=`<circle cx="${X(b.x)}" cy="${Y(b.y)}" r="${b.Rp*sc}" fill="${acc}" fill-opacity=".07" stroke="${acc}" stroke-width="2" stroke-dasharray="6 5"/>`;if(b.RpObj)g+=`<circle cx="${X(b.x)}" cy="${Y(b.y)}" r="${b.RpObj*sc}" fill="none" stroke="${mut}" stroke-dasharray="3 4"/>`}}
-  g+=`<polygon points="${r.pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="var(--panel)" stroke="${ink}" stroke-width="2"/>`;
+  r.parts.forEach((pr,i)=>{g+=`<polygon points="${pr.pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="var(--panel)" fill-opacity="${i?0.85:1}" stroke="${ink}" stroke-width="${i?1.4:2}"/>`;
+    if(r.parts.length>1){const cx=pr.pts.reduce((s,q)=>s+q[0],0)/pr.pts.length,cy=pr.pts.reduce((s,q)=>s+q[1],0)/pr.pts.length;g+=`<text x="${X(cx)}" y="${Y(cy)}" font-size="11" fill="${mut}" text-anchor="middle">${esc(pr.ad)} · ${f(pr.z,1)}</text>`}});
   if(r.method==='far'){for(let i=0;i<r.nxL;i++){const yy=r.W*i/(r.nxL-1);g+=`<line x1="${X(0)}" y1="${Y(yy)}" x2="${X(r.rowLen(yy))}" y2="${Y(yy)}" stroke="${acc}" stroke-width="1.4"/>`}for(let i=0;i<r.nyW;i++){const xx=r.L*i/(r.nyW-1);g+=`<line x1="${X(xx)}" y1="${Y(0)}" x2="${X(xx)}" y2="${Y(r.colLen(xx))}" stroke="${acc}" stroke-width="1.4"/>`}
     for(let i=0;i<r.nf;i++){const p=perim(i*r.P/r.nf);g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="2.5" fill="${ink}"/>`}}
   if(r.method==='fra'){for(const [px,py] of r.rods){const cx=X(px),cy=Y(py);g+=`<circle cx="${cx}" cy="${cy}" r="${r.rUse*sc}" fill="${acc}" fill-opacity=".08" stroke="${acc}" stroke-dasharray="4 4"/><circle cx="${cx}" cy="${cy}" r="4" fill="${acc}"/>`}}
@@ -635,7 +691,7 @@ function drawK(){const s=$('ksvg'),Wb=s.clientWidth,Hb=s.clientHeight;if(!Wb)ret
   s.innerHTML=g}
 function perim(t){const E=edges(R.pts);t=((t%R.P)+R.P)%R.P;for(const [a,b] of E){const l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(t<=l)return[a[0]+(b[0]-a[0])*t/l,a[1]+(b[1]-a[1])*t/l];t-=l}return R.pts[0]}
 function eseDowns(){const r=R,out=[];
-  for(const b of r.heads){const c=edges(r.pts).map(([a,q])=>closest(b.x,b.y,a,q)),d=c.map(p=>Math.hypot(p[0]-b.x,p[1]-b.y));
+  for(const b of r.heads){const c=edges(b.pts||r.pts).map(([a,q])=>closest(b.x,b.y,a,q)),d=c.map(p=>Math.hypot(p[0]-b.x,p[1]-b.y));
     let i=0;for(let k=1;k<c.length;k++)if(d[k]<d[i])i=k;const sec=[c[i]];
     if(b.nDown===2){const u=[c[i][0]-b.x,c[i][1]-b.y];let j=-1,best=Infinity;c.forEach((p,k)=>{if(k===i)return;const v=[p[0]-b.x,p[1]-b.y],dot=(u[0]*v[0]+u[1]*v[1])/((Math.hypot(...u)||1)*(Math.hypot(...v)||1));if(dot<best){best=dot;j=k}});sec.push(c[j])}
     sec.forEach(p=>{const q=[p[0],p[1]];q.hx=b.x;q.hy=b.y;out.push(q)})}
@@ -649,8 +705,8 @@ function dxf(){
   const LY=[['BINA',7],['PARATONER',1],['PARATONER_KORUMA',1],['FARADAY_KAFES',1],['FRANKLIN',1],['FRANKLIN_KORUMA',8],['INIS_ILETKENI',3],['INIS_NOKTASI',3],['YAZI',7],['TABLO',7]];
   e(0,'SECTION',2,'TABLES',0,'TABLE',2,'LAYER',70,LY.length);LY.forEach(([n,c])=>e(0,'LAYER',2,n,70,0,62,c,6,'CONTINUOUS'));e(0,'ENDTAB',0,'ENDSEC');
   e(0,'SECTION',2,'ENTITIES');
-  edges(r.pts).forEach(([a,b])=>line('BINA',a[0],a[1],b[0],b[1]));
   const tr=s=>s.replace(/[çÇğĞıİöÖşŞüÜ]/g,c=>({ç:'c',Ç:'C',ğ:'g',Ğ:'G',ı:'i',İ:'I',ö:'o',Ö:'O',ş:'s',Ş:'S',ü:'u',Ü:'U'}[c]));
+  r.parts.forEach(pr=>{edges(pr.pts).forEach(([a,b])=>line('BINA',a[0],a[1],b[0],b[1]));if(r.parts.length>1){const cx=pr.pts.reduce((s,q)=>s+q[0],0)/pr.pts.length,cy=pr.pts.reduce((s,q)=>s+q[1],0)/pr.pts.length;txt('YAZI',cx,cy,.4,tr(pr.ad+' kot '+pr.z))}});
   if(r.method==='ese'){r.heads.forEach((b,i)=>{circ('PARATONER_KORUMA',b.x,b.y,b.Rp);circ('PARATONER',b.x,b.y,.3);txt('YAZI',b.x+.6,b.y+.6,.5,tr(`AKTIF PARATONER ${i+1} dT=${r.dT}us h=${b.h}m Rp=${b.Rp.toFixed(1)}m`))});for(const d of eseDowns())line('INIS_ILETKENI',d.hx,d.hy,d[0],d[1])}
   if(r.method==='far'){for(let i=0;i<r.nxL;i++){const y=r.W*i/(r.nxL-1);line('FARADAY_KAFES',0,y,r.rowLen(y),y)}for(let i=0;i<r.nyW;i++){const x=r.L*i/(r.nyW-1);line('FARADAY_KAFES',x,0,x,r.colLen(x))}for(let i=0;i<r.nf;i++){const p=perim(i*r.P/r.nf);circ('FRANKLIN',p[0],p[1],.15)}}
   if(r.method==='fra'){for(const [x,y] of r.rods){circ('FRANKLIN',x,y,.15);circ('FRANKLIN_KORUMA',x,y,r.rUse)}}
@@ -662,7 +718,11 @@ function dxf(){
    const rows=[['No','Malzeme','Miktar','Birim']].concat(r.mat.map((m,i)=>[String(i+1),tr(m[0]).slice(0,70),String(Math.round(m[1])),m[2]]));
    rows.forEach((rw,i)=>{const yt=y-i*rh;line('TABLO',X[0],yt,X[4],yt);rw.forEach((c,j)=>txt('TABLO',X[j]+.15,yt-rh+.22,.3,c))});
    const yb=y-rows.length*rh;line('TABLO',X[0],yb,X[4],yb);X.forEach(xx=>line('TABLO',xx,y,xx,yb));}
-  e(0,'ENDSEC',0,'EOF');return L.join('\n');
+  e(0,'ENDSEC',0,'EOF');
+  let off=null;try{off=JSON.parse($('vzOff').value||'null')}catch(x){}
+  if(off&&off.u){/* vaziyetten alındıysa: koordinatları kendi çiziminizin biriminde ve yerinde geri yaz */
+    const k=1/off.u;for(let i=0;i<L.length-1;i+=2){const c=L[i];if(c==='10'||c==='11')L[i+1]=String(+L[i+1]*k+off.x);else if(c==='20'||c==='21')L[i+1]=String(+L[i+1]*k+off.y);else if(c==='40')L[i+1]=String(+L[i+1]*k)}}
+  return L.join('\n');
 }
 function download(name,text){try{const b=new Blob([text],{type:'application/octet-stream'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('stat').textContent=name+' indirildi.'}catch(e){$('stat').textContent='İndirme bu görünümde kapalı; metni kopyalayın.'}}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);$('stat').textContent=msg}catch(e){$('stat').textContent='Pano erişimi reddedildi.'}}
@@ -674,7 +734,7 @@ function load(){const P=projeler(),son=localStorage.getItem(KEY);const ids=Objec
 
 apply(SAMPLE);load();
 IDS.forEach(i=>$(i).addEventListener('input',render));
-$('il').addEventListener('change',()=>{const o=$('il').selectedOptions[0];if($('il').value&&o){$('Td').value=o.textContent.match(/\((\d+)\)/)[1];$('ngF').value='a';render()}});
+$('il').addEventListener('change',()=>{const v=ilTd($('il').value);if($('il').value&&isFinite(v)){$('Td').value=String(v).replace('.',',');$('ngF').value='a';render()}});
 $('pre').addEventListener('change',()=>{const p=PRE[$('pre').value];if(p){for(const k in p)$(k).value=p[k];render()}});
 $('prjSel').addEventListener('change',()=>{const P=projeler();pid=$('prjSel').value;if(P[pid]){apply(P[pid]);render()}});
 $('prjYeni').addEventListener('click',()=>{pid=Date.now().toString(36);apply(SAMPLE);$('pAd').value='Yeni proje';render();$('stat').textContent='Yeni proje açıldı.'});
@@ -691,8 +751,219 @@ $('basList').addEventListener('change',e=>{const t=e.target;if(!t.classList.cont
 $('basList').addEventListener('click',e=>{const i=e.target.dataset&&e.target.dataset.sil;if(i==null)return;let L=JSON.parse($('ekBas').value||'[]');L.splice(+i,1);basYaz(L)});
 $('prjSel').addEventListener('change',basCiz);$('prjYeni').addEventListener('click',basCiz);$('bReset').addEventListener('click',basCiz);
 basCiz();
+/* ---------- Ayarlar (tüm projeler) */
+const AKEY='bey-paratoner-ayar';
+function ayarOku(){let a={};try{a=JSON.parse(localStorage.getItem(AKEY))||{}}catch(x){}
+  if(!a.il)a.il={'Ankara':{v:20.7,k:'Onaylı proje risk hesabı (Ankara istasyonu)'},'Trabzon':{v:16.9,k:'Trabzon İl Raporu, 2013 (MGM Trabzon istasyonu)'}};
+  a.katman=a.katman||{};a.blok=a.blok||{};a.katalog=a.katalog||[];return a}
+let AY=ayarOku();
+function ayarYaz(){try{localStorage.setItem(AKEY,JSON.stringify(AY))}catch(x){}}
+const KATADI=['PARATONER','INIS_ILETKENI','TOPRAKLAMA','OLCU','YAZI','TABLO','CERCEVE','YAPI'],BLOKADI=['PARATONER_UCU','KROSE','KLEMENS','TEST_KUTUSU','ELEKTROT','ELEKTROT_PLAN','FRANKLIN_UCU','CATI_TUTUCU'];
+function ilTd(ad){const o=AY.il[ad];if(o&&isFinite(+o.v))return +o.v;const op=[...$('il').options].find(x=>x.value===ad);const m=op&&op.dataset.bant;return m?+m:NaN}
+function ilListe(){const sel=$('il'),cur=sel.value;[...sel.options].forEach(o=>{if(!o.value)return;if(!o.dataset.bant){const m=o.textContent.match(/\((\d+)\)/);o.dataset.bant=m?m[1]:''}
+  const s=AY.il[o.value];o.textContent=o.value+' ('+(s?f(+s.v,1)+' · istasyon':o.dataset.bant)+')'});sel.value=cur;
+  $('ayIl').innerHTML=[...sel.options].filter(o=>o.value).map(o=>`<option>${esc(o.value)}</option>`).join('');
+  const ks=Object.keys(AY.il).sort((a,b)=>a.localeCompare(b,'tr'));
+  $('ayIlT').innerHTML='<thead><tr><th>İl</th><th class="n">Orajlı gün</th><th>Kaynak</th><th></th></tr></thead><tbody>'+(ks.length?ks.map(k=>`<tr><td>${esc(k)}</td><td class="n">${f(+AY.il[k].v,1)}</td><td class="mut">${esc(AY.il[k].k||'')}</td><td><button class="btn" type="button" data-ilsil="${esc(k)}">Sil</button></td></tr>`).join(''):'<tr><td colspan="4" class="mut">Henüz istasyon değeri yok.</td></tr>')+'</tbody>'}
+function ayarCiz(){
+  $('ayKat').innerHTML=KATADI.map(k=>`<label>${k}<input data-ak="${k}" value="${esc(AY.katman[k]||'')}" placeholder="${k}"></label>`).join('');
+  $('ayBlok').innerHTML=BLOKADI.map(k=>`<label>${k}<input data-ab="${k}" value="${esc(AY.blok[k]||'')}" placeholder="${k}"></label>`).join('');
+  ilListe();
+  $('ayKatT').innerHTML='<thead><tr><th>Model</th><th class="n">ΔT</th><th class="n">Fiyat ₺</th><th></th></tr></thead><tbody>'+(AY.katalog.length?AY.katalog.map((k,i)=>`<tr><td>${esc(k.m)}</td><td class="n">${f(k.t,0)} µs</td><td class="n">${k.f!=null?f(k.f,2):'—'}</td><td><button class="btn" type="button" data-ksil="${i}">Sil</button></td></tr>`).join(''):'<tr><td colspan="4" class="mut">Katalog boş. Kullandığınız modelleri ekleyin.</td></tr>')+'</tbody>';
+  $('katSec').innerHTML='<option value="">— seçiniz —</option>'+AY.katalog.map((k,i)=>`<option value="${i}">${esc(k.m)} · ${f(k.t,0)} µs</option>`).join('');
+  $('sum-ayar').textContent=Object.keys(AY.il).length+' il · '+AY.katalog.length+' ürün'}
+$('ayKat').addEventListener('change',e=>{const k=e.target.dataset.ak;if(!k)return;AY.katman[k]=e.target.value.trim();ayarYaz()});
+$('ayBlok').addEventListener('change',e=>{const k=e.target.dataset.ab;if(!k)return;AY.blok[k]=e.target.value.trim();ayarYaz()});
+$('ayIlE').addEventListener('click',()=>{const v=parseFloat(String($('ayIlV').value).replace(',','.'));if(!isFinite(v)||v<=0){$('sum-ayar').textContent='Geçerli bir gün sayısı girin.';return}AY.il[$('ayIl').value]={v,k:$('ayIlK').value.trim()};ayarYaz();ayarCiz();$('ayIlV').value='';$('ayIlK').value=''});
+$('ayIlT').addEventListener('click',e=>{const k=e.target.dataset.ilsil;if(k==null)return;delete AY.il[k];ayarYaz();ayarCiz()});
+$('ayKE').addEventListener('click',()=>{const m=$('ayKM').value.trim(),t=parseFloat(String($('ayKT').value).replace(',','.')),fy=parseFloat(String($('ayKF').value).replace(/\./g,'').replace(',','.'));if(!m||!isFinite(t)){$('sum-ayar').textContent='Model ve ΔT girin.';return}AY.katalog.push({m,t,f:isFinite(fy)?fy:null});ayarYaz();ayarCiz();$('ayKM').value=$('ayKT').value=$('ayKF').value=''});
+$('ayKatT').addEventListener('click',e=>{const i=e.target.dataset.ksil;if(i==null)return;AY.katalog.splice(+i,1);ayarYaz();ayarCiz()});
+$('katSec').addEventListener('change',()=>{const k=AY.katalog[+$('katSec').value];if(!k)return;$('model').value=k.m;$('dT').value=String(k.t).replace('.',',');render();
+  if(k.f!=null&&R.method==='ese'){const FY=fiyatlar();FY[R.mat[0][0]]=k.f;try{localStorage.setItem(FKEY,JSON.stringify(FY))}catch(x){}render()}$('katSec').value=''});
+ayarCiz();
+
+/* ---------- Wenner ölçümünden özdirenç */
+$('wenAl').addEventListener('click',()=>{let S=null;try{S=JSON.parse(localStorage.getItem('bey-ek-wenner'))}catch(x){}
+  const rh=S&&S.olc?S.olc.map(o=>2*Math.PI*parseFloat(String(o.a).replace(',','.'))*parseFloat(String(o.r).replace(',','.'))).filter(x=>isFinite(x)&&x>0):[];
+  if(!rh.length){$('stat').textContent='';alertKutu('Topraklama Sihirbazı\'nda kayıtlı Wenner ölçümü bulunamadı. Önce ana sayfadaki “Topraklama Sihirbazı”nda ölçümleri girin.');return}
+  const ort=rh.reduce((s,x)=>s+x,0)/rh.length,mx=Math.max(...rh),v=S.tasarim==='max'?mx:ort;$('rho').value=String(Math.round(v*10)/10).replace('.',',');render();
+  alertKutu(`Wenner'den alındı: ${rh.length} ölçüm, ${S.tasarim==='max'?'en büyük':'ortalama'} ρ = ${f(v,1)} Ωm (ortalama ${f(ort,1)}, en büyük ${f(mx,1)}).`)});
+function alertKutu(s){let k=$('wenDurum');if(!k){k=document.createElement('p');k.id='wenDurum';k.className='mut';$('wenAl').closest('.grid').after(k)}k.textContent=s}
+
+/* ---------- Çatı bölümleri */
+function parOku(){try{return JSON.parse($('parca').value||'[]')}catch(x){return[]}}
+function parYaz(Lp){$('parca').value=JSON.stringify(Lp);parCiz();render()}
+function parCiz(){const Lp=parOku();
+  $('parList').innerHTML=Lp.map((q,i)=>{const re=q.r;return `<div class="row" style="margin:0 0 6px;align-items:end"><label style="flex:2 1 120px">Ad<input class="pin" data-i="${i}" data-k="ad" value="${esc(q.ad||'')}"></label>`+
+    (re?['x','y','w','l'].map(k=>`<label style="flex:1 1 60px">${{x:'x (m)',y:'y (m)',w:'en (m)',l:'boy (m)'}[k]}<input class="pin" data-i="${i}" data-k="${k}" inputmode="decimal" value="${esc(String(re[k]))}"></label>`).join(''):`<span class="mut" style="flex:1 1 120px;padding-bottom:10px">${q.pts.length} köşeli poligon</span>`)+
+    `<label style="flex:1 1 70px">Kot (m)<input class="pin" data-i="${i}" data-k="z" inputmode="decimal" value="${esc(String(q.z??0))}"></label><button class="btn" type="button" data-psil="${i}">Sil</button></div>`}).join('');
+  $('anaGeri').classList.toggle('hid',$('anaYok').value!=='1')}
+$('parEkle').addEventListener('click',()=>{const Lp=parOku(),r0={x:+(nz('L',10)+5).toFixed(1),y:0,w:10,l:10};Lp.push({ad:'Bölüm '+(Lp.length+1),r:r0,z:nz('z0',0),pts:[[r0.x,r0.y],[r0.x+r0.w,r0.y],[r0.x+r0.w,r0.y+r0.l],[r0.x,r0.y+r0.l]]});parYaz(Lp)});
+$('parList').addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('pin'))return;const Lp=parOku(),q=Lp[+t.dataset.i],k=t.dataset.k;
+  if(k==='ad')q.ad=t.value;else{const v=parseFloat(String(t.value).replace(',','.'));if(!isFinite(v))return;if(k==='z')q.z=v;else{q.r[k]=v;const R0=q.r;q.pts=[[R0.x,R0.y],[R0.x+R0.w,R0.y],[R0.x+R0.w,R0.y+R0.l],[R0.x,R0.y+R0.l]]}}
+  $('parca').value=JSON.stringify(Lp);render()});
+$('parList').addEventListener('click',e=>{const i=e.target.dataset&&e.target.dataset.psil;if(i==null)return;const Lp=parOku();Lp.splice(+i,1);if(!Lp.length)$('anaYok').value='';parYaz(Lp)});
+$('anaGeri').addEventListener('click',()=>{$('anaYok').value='';parCiz();render()});
+$('prjSel').addEventListener('change',parCiz);$('prjYeni').addEventListener('click',parCiz);$('bReset').addEventListener('click',parCiz);
+parCiz();
+
+/* ---------- Vaziyet DXF okuma (tarayıcıda, sunucusuz) */
+let VZ=null;
+function dxfPoligon(text){/* model alanı + blok (INSERT) içleri; kapalı LWPOLYLINE ve POLYLINE */
+  let pos=0;const len=text.length;
+  const satir=()=>{const e=text.indexOf('\n',pos);const s=text.slice(pos,e<0?len:e);pos=e<0?len:e+1;return s.trim()};
+  const BL={},ENT={polys:[],ins:[]};let sec='',blk=null,hedef=null,cur=null,poly=null;
+  const bitir=()=>{if(!cur)return;if(cur.t==='LW'&&cur.p.length>=3)hedef.polys.push({k:cur.k,p:cur.p,c:!!(cur.f&1)});else if(cur.t==='INS'&&cur.n)hedef.ins.push(cur);cur=null};
+  while(pos<len){const c=satir(),v=satir();
+    if(c==='0'){
+      if(v==='SECTION'){satir();sec=satir();continue}
+      if(v==='ENDSEC'){bitir();sec='';continue}
+      if(sec!=='BLOCKS'&&sec!=='ENTITIES')continue;
+      if(poly){if(v==='VERTEX'){bitir();cur={t:'VX'};continue}if(v==='SEQEND'){if(poly.p.length>=3)hedef.polys.push({k:poly.k,p:poly.p,c:!!(poly.f&1)});poly=null;cur=null;continue}}
+      bitir();
+      if(sec==='BLOCKS'&&v==='BLOCK'){blk={n:'',bx:0,by:0,polys:[],ins:[]};hedef=blk;cur={t:'BH'};continue}
+      if(sec==='BLOCKS'&&v==='ENDBLK'){if(blk&&blk.n)BL[blk.n]=blk;blk=null;cur=null;continue}
+      if(sec==='ENTITIES')hedef=ENT;
+      if(!hedef){continue}
+      if(v==='LWPOLYLINE')cur={t:'LW',k:'0',f:0,p:[]};
+      else if(v==='POLYLINE'){poly={k:'0',f:0,p:[]};cur={t:'PL'}}
+      else if(v==='INSERT')cur={t:'INS',n:'',k:'0',x:0,y:0,sx:1,sy:1,r:0};
+      else cur=null;
+      continue}
+    if(!cur)continue;
+    switch(cur.t){
+      case 'BH':if(c==='2')blk.n=v;else if(c==='10')blk.bx=+v;else if(c==='20')blk.by=+v;break;
+      case 'LW':if(c==='8')cur.k=v;else if(c==='70')cur.f=+v;else if(c==='10')cur.p.push([+v,NaN]);else if(c==='20'&&cur.p.length)cur.p[cur.p.length-1][1]=+v;break;
+      case 'PL':if(c==='8')poly.k=v;else if(c==='70')poly.f=+v;break;
+      case 'VX':if(c==='10')poly.p.push([+v,NaN]);else if(c==='20'&&poly.p.length)poly.p[poly.p.length-1][1]=+v;break;
+      case 'INS':if(c==='2')cur.n=v;else if(c==='8')cur.k=v;else if(c==='10')cur.x=+v;else if(c==='20')cur.y=+v;else if(c==='41')cur.sx=+v;else if(c==='42')cur.sy=+v;else if(c==='50')cur.r=+v;break}}
+  bitir();
+  const out=[];
+  const temiz=(p,c)=>{p=p.filter(a=>isFinite(a[0])&&isFinite(a[1]));const ayni=p.length>3&&Math.hypot(p[0][0]-p[p.length-1][0],p[0][1]-p[p.length-1][1])<1e-6;if(ayni)p.pop();return(c||ayni)&&p.length>=3?p:null};
+  ENT.polys.forEach(q=>{const p=temiz(q.p,q.c);if(p)out.push({k:q.k,p,c:true,kaynak:'çizim'})});
+  const ac=(ins,T,ustK,d)=>{const B=BL[ins.n];if(!B||d>4||ins.n.startsWith('*Model')||ins.n.startsWith('*Paper'))return;
+    const co=Math.cos(ins.r*Math.PI/180),si=Math.sin(ins.r*Math.PI/180);
+    const Ti=([x,y])=>{const u=(x-B.bx)*ins.sx,w=(y-B.by)*ins.sy;return T([ins.x+co*u-si*w,ins.y+si*u+co*w])};
+    const kat=ins.k==='0'?ustK:ins.k;
+    B.polys.forEach(q=>{const p=temiz(q.p,q.c);if(p)out.push({k:q.k==='0'?kat:q.k,p:p.map(Ti),c:true,kaynak:'blok '+ins.n,blokKat:kat})});
+    B.ins.forEach(i2=>ac(i2,Ti,kat,d+1))};
+  ENT.ins.forEach(ins=>ac(ins,a=>a,ins.k,0));
+  return out}
+const alan=p=>Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1]},0))/2;
+$('vzDosya').addEventListener('change',async e=>{const fl=e.target.files[0];if(!fl)return;$('vzDurum').textContent=fl.name+' okunuyor…';
+  try{const text=await fl.text();const P=dxfPoligon(text);VZ=P;e.target.value='';
+    if(!P.length){$('vzDurum').textContent='Dosyada kapalı polyline bulunamadı. Bina dış hatlarının kapalı polyline olarak çizildiğinden emin olun.';$('vzKutu').classList.add('hid');return}
+    const say={};P.forEach(q=>say[q.k]=(say[q.k]||0)+1);const ks=Object.keys(say).sort((a,b)=>say[b]-say[a]);const blokta=P.filter(q=>q.kaynak!=='çizim').length;
+    const tercih=ks.find(k=>/B[İI]NA|BUILD|YAPI|T[İI]P[İI]/i.test(k))||ks[0];
+    $('vzKat').innerHTML=ks.map(k=>`<option value="${esc(k)}"${k===tercih?' selected':''}>${esc(k)} (${say[k]})</option>`).join('');
+    $('vzKutu').classList.remove('hid');$('vzDurum').textContent=`${P.length} kapalı polyline bulundu (${blokta} tanesi blok içinden, ${ks.length} katman). Bina katmanını ve birimi seçip içe alın; birden çok katman için Ctrl ile seçin.`;
+  }catch(x){$('vzDurum').textContent='Dosya okunamadı: '+x.message}});
+$('vzAl').addEventListener('click',()=>{if(!VZ)return;const ks=[...$('vzKat').selectedOptions].map(o=>o.value),u=+$('vzBir').value,amin=nz('vzMin',20);
+  let sec=VZ.filter(q=>ks.includes(q.k)).map(q=>q.p.map(a=>[a[0]*u,a[1]*u])).filter(p=>alan(p)>=amin);
+  if(!sec.length){$('vzDurum').textContent='Bu katmanda en küçük alanı geçen bina bulunamadı.';return}
+  if(sec.length>60){sec.sort((a,b)=>alan(b)-alan(a));sec=sec.slice(0,60)}
+  const xs=sec.flat().map(a=>a[0]),ys=sec.flat().map(a=>a[1]),ox=Math.min(...xs),oy=Math.min(...ys);
+  const Lp=sec.map((p,i)=>({ad:'Blok '+(i+1),z:0,pts:p.map(a=>[+(a[0]-ox).toFixed(3),+(a[1]-oy).toFixed(3)])}));
+  $('parca').value=JSON.stringify(Lp);$('anaYok').value='1';$('vzOff').value=JSON.stringify({x:ox/u,y:oy/u,u});
+  const W0=Math.max(...xs)-ox,H0=Math.max(...ys)-oy;$('L').value=String(Math.round(W0*10)/10).replace('.',',');$('W').value=String(Math.round(H0*10)/10).replace('.',',');
+  $('mx').value=String(Math.round(Lp[0].pts.reduce((s,a)=>s+a[0],0)/Lp[0].pts.length*10)/10).replace('.',',');$('my').value=String(Math.round(Lp[0].pts.reduce((s,a)=>s+a[1],0)/Lp[0].pts.length*10)/10).replace('.',',');
+  parCiz();render();$('vzKutu').classList.add('hid');
+  $('vzDurum').textContent=`${Lp.length} bina içe alındı. Her bloğun çatı kotunu (m) girin; paratoner başlığını plana dokunarak veya 3. bölümden yerleştirin. “Plan DXF” artık kendi vaziyet koordinatlarınızda çıkar.`});
+
+/* ---------- Word / PDF belgeleri */
+const BCSS='body{font-family:Arial,sans-serif;font-size:11pt;color:#000;margin:18mm}h1{font-size:17pt;margin:0 0 4pt}h2{font-size:13pt;margin:16pt 0 6pt;border-bottom:1px solid #999;padding-bottom:2pt}h3{font-size:11.5pt;margin:12pt 0 4pt}table{border-collapse:collapse;width:100%;margin:4pt 0 8pt}th,td{border:1px solid #888;padding:3pt 5pt;text-align:left;vertical-align:top;font-size:10pt}th{background:#eee}td.n,th.n{text-align:right}.kucuk{font-size:9pt;color:#444}.kapak{border:2px solid #000;padding:14pt;margin-bottom:14pt}.imza{margin-top:30pt;display:flex;justify-content:space-between}.imza div{width:45%;text-align:center;border-top:1px solid #000;padding-top:4pt}@page{size:A4;margin:15mm}';
+function belge(baslik,govde){return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(baslik)}</title><style>${BCSS}</style></head><body>${govde}</body></html>`}
+function wordIndir(ad,html){try{const b=new Blob(['\ufeff'+html],{type:'application/msword'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=ad.replace(/[^\wçğıöşüÇĞİÖŞÜ .-]/g,'').trim()+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('stat').textContent=a.download+' indirildi.'}catch(x){$('stat').textContent='İndirme yapılamadı.'}}
+function yazdirHTML(html){const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);const d=fr.contentDocument;d.open();d.write(html);d.close();setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(x){}setTimeout(()=>fr.remove(),4000)},300)}
+const t2=(a,b)=>`<tr><th style="width:42%">${a}</th><td>${b}</td></tr>`;
+const tarihTR=s=>s?s.split('-').reverse().join('.'):'';
+function projeTablo(){return '<table>'+t2('Proje',esc($('pAd').value))+t2('Mal sahibi',esc($('pMal').value||'—'))+t2('Adres',esc($('pAdres').value))+t2('Ada / parsel',esc($('pAda').value||'—'))+t2('Pafta no',esc($('pNo').value||'—'))+t2('Hazırlayan',esc($('pHaz').value))+t2('Tarih',tarihTR($('pTar').value))+'</table>'}
+const opt=id=>esc(($(id).selectedOptions[0]||{}).textContent||'');
+function riskRaporu(){const r=R,sev=r.lvl===0?'1 + ek önlem':ROM[r.lvl],eseS=r.lvl===0?'1 + ek önlem':String(ESEMAP[r.lvl]);
+  let g=`<div class="kapak"><h1>YILDIRIM RİSK RAPORU</h1><p>${esc($('pAd').value)}<br>${esc($('pAdres').value)}${$('pAda').value?' · Ada/parsel '+esc($('pAda').value):''}</p><p class="kucuk">Hazırlayan: ${esc($('pHaz').value)} · Elektrik Mühendisi<br>Tarih: ${tarihTR($('pTar').value)}</p></div>`;
+  g+=`<h2>1. Amaç ve dayanak</h2><p>Bu rapor, yapının yıldırımdan korunma gereğini ve koruma düzeyini belirlemek için hazırlanmıştır. ÇŞB Elektrik Tesisatı Genel Teknik Şartnamesi Bölüm 7 (Yıldırımdan Korunma Tesisatı) yıldırımdan korunma tesisatının yıldırım risk raporuna göre yapılmasını ve koruma düzeyinin Tablo-1 esas alınarak belirlenmesini öngörür. Hesap ${r.rY==='nfc'?'NF C 17-102 basitleştirilmiş risk yöntemiyle (E = 1 − Nc/Nd)':'TS EN 62305-2 can kaybı riski R1 yöntemiyle (basitleştirilmiş: RA, RB, RU, RV)'} yapılmıştır.</p>`;
+  g+='<h2>2. Proje ve yapı bilgileri</h2>'+projeTablo()+'<table>'+t2('Yapı boyutları L × W × H',f(r.L,1)+' × '+f(r.W,1)+' × '+f(r.H,1)+' m')+t2('Çatı biçimi',r.isL?'L tipi ('+f(r.na,1)+' × '+f(r.nb,1)+' m kesik)':'Dikdörtgen')+(r.parts.length>1?t2('Çatı bölümleri',r.parts.map(pr=>esc(pr.ad)+' (kot '+f(pr.z,2)+' m)').join(', ')):'')+t2('Çatıdaki en yüksek obje',f(r.ho,2)+' m')+t2('İl / orajlı gün Td',esc($('il').value||'—')+' / '+f(r.Td,1)+' gün')+'</table>';
+  if(r.rY==='nfc'){
+    g+=`<h2>3. Yöntem</h2><p>Beklenen yıllık direkt yıldırım düşme sayısı Nd = Ng · Ae · C1 · 10⁻⁶; eşdeğer toplama alanı Ae = L·W + 6H(L+W) + 9πH²; kabul edilebilir düşme sayısı Nc = 5,5·10⁻³ / C, C = C2·C3·C4·C5. Nd ≤ Nc ise koruma zorunlu değildir; aksi hâlde gerekli etkinlik E = 1 − Nc/Nd.</p>`;
+    g+='<h2>4. Girdiler</h2><table><tr><th>Katsayı</th><th>Seçim</th><th class="n">Değer</th></tr>'+[['Ng formülü',opt('ngF'),f(r.Ng,3)+' /km²·yıl'],['C1 çevre',opt('C1'),f(r.C1,2)],['C2 yapı / çatı',opt('C2y')+' / '+opt('C2c')+($('C2m').value?' (elle)':''),f(r.C2,2)],['C3 içerik',opt('C3'),f(r.C3,2)],['C4 kullanım',opt('C4'),f(r.C4,2)],['C5 sonuç',opt('C5'),f(r.C5,2)]].map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td class="n">${x[2]}</td></tr>`).join('')+'</table>';
+    g+='<h2>5. Hesap</h2><table>'+t2('Ae',f(r.Ae,0)+' m²')+t2('Nd = Ng·Ae·C1·10⁻⁶',f(r.Nd,6)+' /yıl')+t2('C = C2·C3·C4·C5',f(r.C,3))+t2('Nc = 5,5·10⁻³/C',f(r.Nc,6)+' /yıl')+t2('E = 1 − Nc/Nd',r.req?f(r.E,4):'Nd ≤ Nc, koruma zorunlu değil')+'</table>';
+  }else{const q=r.iec;
+    g+=`<h2>3. Yöntem</h2><p>Can kaybı riski R1 = RA + RB + RU + RV; RA = ND·PA·LA, RB = ND·PB·LB, RU = NL·PU·LU, RV = NL·PV·LV. ND = Ng·AD·CD·10⁻⁶, NL = Ng·40·LL·CI·CE·CT·10⁻⁶. Tolere edilebilir risk RT = 10⁻⁵. En düşük uygun YKS sınıfı seçilir.</p>`;
+    g+='<h2>4. Girdiler</h2><table><tr><th>Parametre</th><th>Seçim</th></tr>'+[['Yapı türü LF',opt('LF')],['Yangın riski rf',opt('rf')],['Yangın önlemi rp',opt('rp')],['Özel tehlike hz',opt('hz')],['Zemin rt',opt('rt')],['Dokunma önlemi PTA',opt('PTA')],['Giren hat sayısı',opt('nL')],['Hat güzergâhı CI',opt('CI')],['Hat tipi CT',opt('CT')],['Hat çevresi CE',opt('CE')],['Hat ekranı PLD',opt('PLD')],['Hat uzunluğu LL',esc($('LL').value)+' m']].map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')+'</table>';
+    g+='<h2>5. Hesap</h2><table>'+t2('AD',f(q.AD,0)+' m²')+t2('ND',f(q.ND,6))+t2('NL',f(q.NL,6))+t2('LA = LU',fe(q.LA))+t2('LB = LV',fe(q.LB))+q.rows.map(x=>t2('R1 · '+(x.c?'Sınıf '+ROM[x.c]+' + DKD':'korumasız'),fe(x.R)+(x.R<=1e-5?' ≤ RT':' > RT'))).join('')+'</table>'}
+  g+=`<h2>6. Sonuç ve koruma düzeyi</h2><p>Yapı için yıldırımdan korunma ${r.req?'<b>gereklidir</b>':'risk analizine göre zorunlu değildir; idare istediğinde veya şartname kapsamındaki yapılarda en az Düzey IV uygulanır'}. ÇŞB Tablo-1'e göre Franklin/Faraday için <b>Düzey ${sev}</b>, aktif paratoner için <b>Düzey ${eseS}</b> uygulanacaktır${r.manual?' (düzey proje müellifince elle seçilmiştir)':''}.</p>`;
+  g+='<table><tr><th>Düzey</th><th>Etkinlik E</th><th>Aktif paratoner</th><th>Kafes</th><th>İniş aralığı</th></tr>'+[['1 + ek önlem','E > 0,98','1 + ek önlem','5×5 m','10 m'],['1','0,95 < E ≤ 0,98','1','5×5 m','10 m'],['2','0,90 < E ≤ 0,95','2','10×10 m','15 m'],['3','0,80 < E ≤ 0,90','2','15×15 m','20 m'],['4','0 < E ≤ 0,80','3','20×20 m','25 m']].map((x,i)=>`<tr${i===r.lvl?' style="font-weight:bold;background:#eef"':''}>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')+'</table>';
+  const mN={ese:'Aktif paratoner',far:'Faraday kafesi',fra:'Franklin çubukları'}[r.method];
+  g+=`<h2>7. Seçilen koruma sistemi</h2><table>`+t2('Yöntem',mN)+(r.method==='ese'?t2('Hesap esası',r.ed==='csb'?'ÇŞB şartnamesi (D: 20/45/60 m)':'NF C 17-102:2011')+t2('Paratoner',esc($('model').value)+', ΔT = '+f(r.dT,0)+' µs')+t2('Başlık sayısı',String(r.heads.length))+r.heads.map((b,i)=>t2('Başlık '+(i+1),'h = '+f(b.h,1)+' m, Rp = '+f(b.Rp,1)+' m')).join('')+t2('Kapsama',r.cover?'Çatının tamamı korunuyor':'Korumasız bölüm var'):'')+t2('İniş sayısı',String(r.nDown))+t2('Topraklama','Tip '+r.tip+', tahmini '+f(r.Rt,2)+' Ω, hedef ≤ '+f(Math.min(10,r.Rh),1)+' Ω')+'</table>';
+  if(r.method==='ese')g+=rpTablo(r).replace(/<h3>/,'<h2>8. ').replace('</h3>','</h2>').replace(/style="[^"]*outline[^"]*"/g,'style="font-weight:bold;background:#eef"').replace(/class="mut"/g,'class="kucuk"');
+  g+=`<h2>${r.method==='ese'?'9':'8'}. Değerlendirme</h2><ul>${r.msgs.map(m=>`<li>${esc(m[1])}</li>`).join('')}</ul>`;
+  g+='<div class="imza"><div>Hazırlayan<br><b>'+esc(($('pHaz').value||'').split('·')[0].trim())+'</b><br>Elektrik Mühendisi</div><div>Onay</div></div>';
+  return belge('Yıldırım risk raporu',g)}
+function bilgiFormu(){const r=R,sev=r.lvl===0?'1 + ek önlem':ROM[r.lvl],mN={ese:'Aktif paratoner',far:'Faraday kafesi',fra:'Franklin çubukları'}[r.method];
+  let g='<h1>YILDIRIMDAN KORUNMA TESİSATI BİLGİ FORMU</h1><p class="kucuk">ÇŞB Elektrik Tesisatı Genel Teknik Şartnamesi Bölüm 7 uyarınca</p>'+projeTablo();
+  g+='<h2>Risk ve koruma düzeyi</h2><table>'+t2('Risk yöntemi',r.rY==='nfc'?'NF C 17-102 (E = '+(r.req?f(r.E,4):'—')+')':'TS EN 62305-2 (R1)')+t2('Koruma düzeyi (Franklin/Faraday)',sev)+t2('Koruma düzeyi (aktif paratoner)',r.lvl===0?'1 + ek önlem':String(ESEMAP[r.lvl]))+'</table>';
+  g+='<h2>Yakalama sistemi</h2><table>'+t2('Yöntem',mN)+(r.method==='ese'?t2('Paratoner modeli',esc($('model').value))+t2('ΔT',f(r.dT,0)+' µs')+t2('Başlık sayısı / uç yüksekliği',r.heads.length+' / '+r.heads.map(b=>f(b.h,1)+' m').join(', '))+t2('Koruma yarıçapı Rp',r.heads.map(b=>f(b.Rp,1)+' m').join(', '))+t2('Direk',r.dCap+' galvanizli'):r.method==='far'?t2('Kafes gözü',f(r.meshA,1)+' × '+f(r.meshB,1)+' m')+t2('Franklin uçları',r.nf+' adet, '+f(r.fl*100,0)+' cm'):t2('Franklin çubukları',r.rods.length+' adet, '+f(r.hr,1)+' m'))+'</table>';
+  g+='<h2>İniş iletkenleri</h2><table>'+t2('İniş sayısı',String(r.nDown))+t2('İletken',esc(r.method==='ese'?r.iletken:r.K.oner))+t2('Tespit aralığı (Tablo-3)',f(kroseV(r.H)*1000,0)+' mm')+t2('Koruyucu boru',f(r.boru,1)+' m')+t2('Test klemensi','koruyucu borunun '+f(r.tkU,0)+' mm üstü')+t2('Yıldırım sayacı',r.say?'var':'yok')+'</table>';
+  g+='<h2>Emniyetli yaklaşım (ayırma) mesafesi</h2><table>'+t2('ki · kc · km',f(r.ki)+' · '+f(r.kc)+' · '+f(r.km))+t2('l (eşpotansiyel noktaya uzunluk)',f(r.l,1)+' m')+t2('s = ki · kc / km · l','<b>'+f(r.s,2)+' m</b>')+t2('Mevcut en yakın mesafe',isFinite(r.dsep)?f(r.dsep,2)+' m ('+(r.dsep>=r.s?'yeterli':'yetersiz; eşpotansiyel bağlanacak')+')':'—')+t2('Çıkma altı insan mesafesi','d > 2,5 + s = '+f(2.5+r.s,2)+' m')+'</table>';
+  g+='<h2>Topraklama</h2><table>'+t2('Düzenleme','Tip '+r.tip+(r.tip==='A'?' · '+(r.el==='kz'?'kazayağı':r.el==='s'?'yatay şerit':'düşey kazık'):''))+(r.tip==='A'&&r.el!=='s'?t2('Elektrot','Ø'+r.eCap+' mm, '+f(r.Lk,1)+' m, iniş başına '+r.nk+' adet, aralık '+f(r.ka,1)+' m'):'')+t2('Toprak özdirenci',f(r.rho,0)+' Ωm')+t2('Tahmini direnç',f(r.Rt,2)+' Ω')+t2('Hedef direnç','≤ '+f(Math.min(10,r.Rh),1)+' Ω')+t2('Ölçülen direnç',isFinite(r.Rm)?f(r.Rm,2)+' Ω':'—')+'</table>';
+  g+='<h2>Dalga bastırıcı</h2><table>'+t2('Ana pano','Tip 1+2, Iimp ≥ '+f(r.dk.Isel,1)+' kA/kutup (10/350 µs), Up ≤ 1,5 kV')+t2('Tali panolar','Tip 2, In ≥ 20 kA')+'</table>';
+  g+='<div class="imza"><div>Proje müellifi<br><b>'+esc(($('pHaz').value||'').split('·')[0].trim())+'</b><br>Elektrik Mühendisi</div><div>Kontrol / onay</div></div>';
+  return belge('Yıldırımdan korunma bilgi formu',g)}
+const dosyaAd=s=>($('pAd').value||'paratoner')+' '+s;
+$('bRisk').addEventListener('click',()=>wordIndir(dosyaAd('yıldırım risk raporu'),riskRaporu()));
+$('bRiskP').addEventListener('click',()=>yazdirHTML(riskRaporu()));
+$('bForm').addEventListener('click',()=>wordIndir(dosyaAd('bilgi formu'),bilgiFormu()));
+$('bFormP').addEventListener('click',()=>yazdirHTML(bilgiFormu()));
+
+/* ---------- Yıllık muayene */
+const MKON=['Yakalama ucu / aktif paratoner başlığı fiziki durumu','Direk, tabliye ve sabitlemeler (6 m üstü 3 nokta)','İniş iletkeni sürekliliği ve tespit kroşeleri (Tablo-3 aralıkları)','Test klemensi ve koruyucu boru (2 m) sağlam ve kapaklı','Bağlantılarda ve elektrot başlarında korozyon','Topraklama direnci ölçümü (≤ 10 Ω)','Dalga bastırıcılar (durum göstergesi)','Eşpotansiyel ve yapı bağlantıları (çatıdaki metal aksam)','Etkinlik: yeni yapı, anten, klima vb. koruma alanında mı','Aktif paratoner başlığı fonksiyon testi (üretici test cihazı)'];
+function muOku(){try{return JSON.parse($('muay').value||'[]')}catch(x){return[]}}
+function muFormCiz(){const r=R;
+  $('mKontrol').innerHTML=MKON.map((k,i)=>(i===9&&r.method!=='ese')?'':`<div class="row" style="margin:0 0 6px;align-items:end"><span style="flex:3 1 220px;padding-bottom:10px">${i+1}. ${k}</span><label style="flex:1 1 120px">Durum<select id="mk${i}"><option value="U">Uygun</option><option value="UD">Uygun değil</option><option value="Y">Yok / uygulanmaz</option></select></label><label style="flex:2 1 160px">Açıklama<input id="ma${i}"></label></div>`).join('');
+  const n=Math.max(1,r.nDown);
+  $('mOlcum').innerHTML='<thead><tr><th>Test klemensi</th><th class="n">R açık (Ω)</th><th class="n">R kapalı (Ω)</th><th class="n">Süreklilik (Ω)</th></tr></thead><tbody>'+Array.from({length:n},(_,i)=>`<tr><td>TK-${i+1}</td>${['a','k','s'].map(k=>`<td class="n"><input id="mo${i}${k}" inputmode="decimal" style="max-width:110px;min-height:36px;padding:4px 8px;text-align:end"></td>`).join('')}</tr>`).join('')+'</tbody>';
+  if(!$('mTar').value)$('mTar').value=today()}
+function muListeCiz(){const L=muOku(),lim=Math.min(10,R.Rh||10);
+  if(!L.length){$('mListe').innerHTML='';$('sum-muayene').textContent='kayıt yok';return}
+  $('mListe').innerHTML='<thead><tr><th>Tarih</th><th>Muayene eden</th><th class="n">En büyük R</th><th>Sonuç</th><th>Değişim</th><th></th></tr></thead><tbody>'+L.map((m,i)=>{const mx=Math.max(...m.olc.map(o=>+o.a||+o.k||0));const ön=L[i+1];let deg='—';if(ön){const pm=Math.max(...ön.olc.map(o=>+o.a||+o.k||0));if(pm>0)deg=(mx>=pm?'+':'')+f(100*(mx-pm)/pm,0)+'%'}
+    return `<tr><td>${tarihTR(m.t)}</td><td>${esc(m.kisi||'')}</td><td class="n">${f(mx,2)} Ω</td><td>${m.uygun?'Uygun':'<b>Uygun değil</b>'}</td><td>${deg}</td><td><button class="btn" type="button" data-mword="${i}">Word</button> <button class="btn" type="button" data-msil="${i}">Sil</button></td></tr>`}).join('')+'</tbody>';
+  const son=new Date(L[0].t);son.setFullYear(son.getFullYear()+1);const kalan=Math.round((son-new Date())/864e5);
+  $('sum-muayene').textContent='son '+tarihTR(L[0].t)+' · sonraki '+son.toLocaleDateString('tr-TR')+(kalan<0?' (geçti)':'');
+  $('mDurum').textContent='Bir sonraki muayene: '+son.toLocaleDateString('tr-TR')+(kalan<0?' — süresi '+(-kalan)+' gün geçti.':kalan<=30?' — '+kalan+' gün kaldı.':'')}
+function muTopla(){const r=R,n=Math.max(1,r.nDown),num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:null};
+  const kon=MKON.map((k,i)=>({k,d:$('mk'+i)?$('mk'+i).value:'Y',a:$('ma'+i)?$('ma'+i).value:''})).filter((x,i)=>!(i===9&&r.method!=='ese'));
+  const olc=Array.from({length:n},(_,i)=>({a:num($('mo'+i+'a').value),k:num($('mo'+i+'k').value),s:num($('mo'+i+'s').value)}));
+  const lim=Math.min(10,r.Rh||10),Rmax=Math.max(0,...olc.map(o=>o.a??o.k??0));
+  const uygun=!kon.some(x=>x.d==='UD')&&Rmax<=lim;
+  return{t:$('mTar').value||today(),kisi:$('mKisi').value,cihaz:$('mCihaz').value,hava:$('mHava').value,not:$('mNot').value,kon,olc,uygun,lim,g:Date.now()}}
+function muRapor(m,onceki){const r=R;let g=`<h1>YILDIRIMDAN KORUNMA TESİSATI PERİYODİK MUAYENE RAPORU</h1><p class="kucuk">ÇŞB Elektrik Tesisatı Genel Teknik Şartnamesi Bölüm 7 — yıllık bakım ve muayene</p>`+projeTablo();
+  g+='<h2>Muayene bilgileri</h2><table>'+t2('Muayene tarihi',tarihTR(m.t))+t2('Muayene eden',esc(m.kisi||''))+t2('Ölçü aleti / kalibrasyon',esc(m.cihaz||'—'))+t2('Hava / zemin',esc(m.hava||'—'))+t2('Tesisat',{ese:'Aktif paratoner',far:'Faraday kafesi',fra:'Franklin çubukları'}[r.method]+', '+r.nDown+' iniş, koruma düzeyi '+(r.lvl===0?'1+':ROM[r.lvl]))+'</table>';
+  g+='<h2>Kontroller</h2><table><tr><th>#</th><th>Kontrol</th><th>Durum</th><th>Açıklama</th></tr>'+m.kon.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.k)}</td><td>${{U:'Uygun',UD:'<b>Uygun değil</b>',Y:'Yok / uygulanmaz'}[x.d]}</td><td>${esc(x.a||'')}</td></tr>`).join('')+'</table>';
+  g+='<h2>Ölçümler</h2><table><tr><th>Test klemensi</th><th class="n">R açık (Ω)</th><th class="n">R kapalı (Ω)</th><th class="n">Süreklilik (Ω)</th><th class="n">Geçen muayene (Ω)</th><th>Değerlendirme</th></tr>'+m.olc.map((o,i)=>{const R0=o.a??o.k,p=onceki&&onceki.olc[i]?(onceki.olc[i].a??onceki.olc[i].k):null;return `<tr><td>TK-${i+1}</td><td class="n">${o.a!=null?f(o.a,2):'—'}</td><td class="n">${o.k!=null?f(o.k,2):'—'}</td><td class="n">${o.s!=null?f(o.s,2):'—'}</td><td class="n">${p!=null?f(p,2):'—'}</td><td>${R0==null?'—':R0<=m.lim?'≤ '+f(m.lim,1)+' Ω, uygun':'> '+f(m.lim,1)+' Ω, ilave topraklama gerekli'}${p&&R0!=null&&R0>p*1.2?' · geçen yıla göre %'+f(100*(R0-p)/p,0)+' artış':''}</td></tr>`}).join('')+'</table>';
+  g+=`<h2>Sonuç</h2><p><b>${m.uygun?'Tesisat UYGUNDUR.':'Tesisat UYGUN DEĞİLDİR; belirtilen eksiklikler giderilmelidir.'}</b></p>${m.not?'<p>'+esc(m.not).replace(/\n/g,'<br>')+'</p>':''}<p class="kucuk">Bir sonraki muayene en geç bir yıl içinde yapılmalıdır.</p>`;
+  g+='<div class="imza"><div>Muayene eden<br><b>'+esc(m.kisi||'')+'</b></div><div>Tesis sorumlusu</div></div>';
+  return belge('Periyodik muayene raporu',g)}
+$('mKaydet').addEventListener('click',()=>{const m=muTopla();if(!m.olc.some(o=>o.a!=null||o.k!=null)){$('mDurum').textContent='En az bir test klemensi ölçümü girin.';return}
+  const L=muOku();L.unshift(m);L.sort((a,b)=>b.t.localeCompare(a.t));$('muay').value=JSON.stringify(L);if(m.olc[0].a!=null)$('Rm').value=String(Math.max(...m.olc.map(o=>o.a??o.k??0))).replace('.',',');render();muListeCiz();$('mDurum').textContent=(m.uygun?'Muayene kaydedildi: uygun. ':'Muayene kaydedildi: UYGUN DEĞİL. ')+$('mDurum').textContent});
+$('mWord').addEventListener('click',()=>{const L=muOku(),m=muTopla();wordIndir(dosyaAd('muayene '+tarihTR(m.t)),muRapor(m,L.find(x=>x.t<m.t)))});
+$('mYaz').addEventListener('click',()=>{const L=muOku(),m=muTopla();yazdirHTML(muRapor(m,L.find(x=>x.t<m.t)))});
+$('mListe').addEventListener('click',e=>{const d=e.target.dataset||{};const L=muOku();
+  if(d.mword!=null){const m=L[+d.mword];wordIndir(dosyaAd('muayene '+tarihTR(m.t)),muRapor(m,L[+d.mword+1]))}
+  if(d.msil!=null){const b=e.target;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Emin misiniz?';setTimeout(()=>{b.dataset.ok='';b.textContent='Sil'},3000);return}L.splice(+d.msil,1);$('muay').value=JSON.stringify(L);render();muListeCiz()}});
+$('muayene').addEventListener('toggle',()=>{if($('muayene').open)muFormCiz()});
+$('prjSel').addEventListener('change',()=>{muListeCiz();if($('muayene').open)muFormCiz()});
+muListeCiz();
+if(location.hash==='#muayene'){$('muayene').open=true;muFormCiz();setTimeout(()=>$('muayene').scrollIntoView(),200)}
 /* Detay paftası DXF — tarayıcıda, çevrimdışı */
-$('bDet').addEventListener('click',async()=>{const r=R;if(r.method!=='ese'){$('stat').textContent='Detay paftası aktif paratoner yöntemi içindir; 3. bölümde “Aktif paratoner”i seçin.';return}
+function farPlan(r){const k=1000,pts=r.pts.map(q=>[q[0]*k,q[1]*k]),cz=[];
+  if(r.method==='far'){for(let i=0;i<r.nxL;i++){const y=r.W*i/(r.nxL-1);cz.push([0,y*k,r.rowLen(y)*k,y*k])}for(let i=0;i<r.nyW;i++){const x=r.L*i/(r.nyW-1);cz.push([x*k,0,x*k,r.colLen(x)*k])}}
+  else{edges(r.pts).forEach(([a,b])=>cz.push([a[0]*k,a[1]*k,b[0]*k,b[1]*k]));const ys=[...new Set(r.rods.map(q=>q[1]))];ys.forEach(y=>{const xs=r.rods.filter(q=>q[1]===y).map(q=>q[0]);cz.push([0,y*k,r.rowLen(y)*k,y*k])})}
+  const uclar=r.method==='far'?Array.from({length:r.nf},(_,i)=>{const p=perim(i*r.P/r.nf);return[p[0]*k,p[1]*k]}):r.rods.map(q=>[q[0]*k,q[1]*k]);
+  const inisler=Array.from({length:r.nDown},(_,i)=>{const p=perim((i+.5)*r.P/r.nDown);return[p[0]*k,p[1]*k]});
+  return{iletken:r.K.oner,ucBoy:r.method==='far'?r.fl*k:r.hr*k,ucAralik:(r.fa||10)*k,inisAralik:(r.sp||Math.min(DOWN_CSB[r.cls],DOWN_IEC[r.cls]))*k,catiIletkenM:r.roofCond,
+    topraklamaTip:r.tip==='B'?'B tipi halka':'A tipi '+(r.el==='kz'?'kazayağı':r.el==='s'?'yatay şerit':'düşey kazık'),sevText:r.lvl===0?'I + ek önlem':ROM[r.cls],
+    plan:{pts,cizgiler:cz,uclar,ucR:r.method==='fra'?r.rUse*k:0,inisler,goz:r.method==='far'?[0,r.meshA*k]:null,gozMetin:r.method==='far'?r.meshC+'×'+r.meshC+' m':''}}}
+$('bDet').addEventListener('click',async()=>{const r=R;
   $('stat').textContent='Detay paftası hazırlanıyor…';
   try{const DXF=await import('./lib/dxf/index.mjs');const {paratonerDxf}=await import('./paratoner-dxf.js');
     const tz=$('pTar').value?$('pTar').value.split('-').reverse().join('.'):'';
@@ -700,7 +971,8 @@ $('bDet').addEventListener('click',async()=>{const r=R;if(r.method!=='ese'){$('s
     const P={projeAdi:$('pAd').value||'Proje',yer:$('pAdres').value||'—',adaParsel:$('pAda').value,malSahibi:$('pMal').value,cizen:($('pHaz').value||'').split('·')[0].trim()||'—',tarih:tz,paftaNo:$('pNo').value,
       seviye:r.lvl,sevText:(r.ed==='csb'?String(r.eseLvl):ROM[r.cls])+(r.lvl===0?' + ek önlem':''),esas:r.ed==='csb'?'ÇŞB şartnamesi (NF C 17-102:1995)':'NF C 17-102:2011',model:$('model').value||'Aktif paratoner',dT:r.dT,D:r.D,Dler:Ds,Rp:r.RpRoof,rpF:RpF,
       binaH:r.H*1000,direkH:r.hm*1000,direkCap:r.dCap,direkCapMm:r.dMm,iletken:r.iletken,inisSayisi:r.nDown,kroseAralik:kroseV(r.H)*1000,
-      boruBoy:r.boru*1000,boruCap:'1 1/4"',testUst:r.tkU,topraklamaTip:'A tipi '+(r.el==='kz'?'kazayağı':r.el==='s'?'yatay şerit':'düşey kazık'),elektrotSayisi:r.nk||1,elektrotBoy:(r.Lk||1.5)*1000,elektrotAralik:r.ka*1000,elektrotDerinlik:r.kd*1000,hedefR:Math.min(10,r.Rh),olculenR:isFinite(r.Rm)?r.Rm:null,sayac:r.say};
+      boruBoy:r.boru*1000,boruCap:'1 1/4"',testUst:r.tkU,topraklamaTip:'A tipi '+(r.el==='kz'?'kazayağı':r.el==='s'?'yatay şerit':'düşey kazık'),elektrotSayisi:r.nk||1,elektrotBoy:(r.Lk||1.5)*1000,elektrotAralik:r.ka*1000,elektrotDerinlik:r.kd*1000,hedefR:Math.min(10,r.Rh),olculenR:isFinite(r.Rm)?r.Rm:null,sayac:r.say,yontem:r.method,parcaOlcek:+$('pOl').value,katman:AY.katman,blok:AY.blok};
+    if(r.method!=='ese')Object.assign(P,farPlan(r));
     download(($('pAd').value||'paratoner').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g,'').trim()+' detay paftası.dxf',paratonerDxf(P,DXF));
   }catch(x){$('stat').textContent='Detay paftası üretilemedi: '+x.message}});
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{method=b.dataset.m;render()}));

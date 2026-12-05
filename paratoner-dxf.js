@@ -11,31 +11,38 @@ export function paratonerDxf(P, DXF) {
   const sd = d.document && d.document.styleStandard; if (sd) sd.fontFileName = 'arial.ttf';
   d.addLType('KESIK', '__ __ __', [300, -150]);
   const KAT = { PARATONER: 1, INIS_ILETKENI: 3, TOPRAKLAMA: 6, OLCU: 4, YAZI: 7, TABLO: 8, CERCEVE: 5, YAPI: 8 };
-  for (const k in KAT) d.addLayer(k, KAT[k], 'CONTINUOUS');
+  const LN = k => (P.katman && P.katman[k] && String(P.katman[k]).trim()) || k;
+  const BN = k => (P.blok && P.blok[k] && String(P.blok[k]).trim()) || k;
+  const eklendi = {};
+  for (const k in KAT) { const ad = LN(k); if (!eklendi[ad]) { d.addLayer(ad, KAT[k], 'CONTINUOUS'); eklendi[ad] = 1; } }
+  /* Model alanında parça detaylarını büyütmek için dönüşüm (5:1 seçeneği) */
+  const TX = { ox: 0, oy: 0, k: 1 };
+  const tx = x => TX.ox + (x - TX.ox) * TX.k, ty = y => TX.oy + (y - TX.oy) * TX.k;
 
   const p = (x, y) => point3d(x, y, 0);
   /* Çizim yardımcıları: hedef (model ya da blok) ve katman */
-  function api(t) {
-    const o = l => ({ layerName: l });
+  function api(t, model) {
+    const o = l => ({ layerName: LN(l) });
+    const X_ = model ? tx : (x => x), Y_ = model ? ty : (y => y), K = () => (model ? TX.k : 1);
     return {
-      L: (l, x1, y1, x2, y2, extra) => t.addLine(p(x1, y1), p(x2, y2), Object.assign(o(l), extra || {})),
-      PL: (l, pts, closed) => t.addLWPolyline(pts.map(q => ({ point: { x: q[0], y: q[1] } })), Object.assign(o(l), { flags: closed ? LWPolylineFlags.Closed : LWPolylineFlags.None })),
-      R: (l, x, y, w, h) => t.addLWPolyline([[x, y], [x + w, y], [x + w, y + h], [x, y + h]].map(q => ({ point: { x: q[0], y: q[1] } })), Object.assign(o(l), { flags: LWPolylineFlags.Closed })),
-      C: (l, x, y, r) => t.addCircle(p(x, y), r, o(l)),
-      A: (l, x, y, r, a1, a2) => t.addArc(p(x, y), r, a1, a2, o(l)),
+      L: (l, x1, y1, x2, y2, extra) => t.addLine(p(X_(x1), Y_(y1)), p(X_(x2), Y_(y2)), Object.assign(o(l), extra || {})),
+      PL: (l, pts, closed) => t.addLWPolyline(pts.map(q => ({ point: { x: X_(q[0]), y: Y_(q[1]) } })), Object.assign(o(l), { flags: closed ? LWPolylineFlags.Closed : LWPolylineFlags.None })),
+      R: (l, x, y, w, h) => t.addLWPolyline([[x, y], [x + w, y], [x + w, y + h], [x, y + h]].map(q => ({ point: { x: X_(q[0]), y: Y_(q[1]) } })), Object.assign(o(l), { flags: LWPolylineFlags.Closed })),
+      C: (l, x, y, r) => t.addCircle(p(X_(x), Y_(y)), r * K(), o(l)),
+      A: (l, x, y, r, a1, a2) => t.addArc(p(X_(x), Y_(y)), r * K(), a1, a2, o(l)),
       T: (l, x, y, h, s, al, rot) => {
-        const op = o(l); if (rot) op.rotation = rot;
-        if (al) { op.horizontalAlignment = al === 'c' ? HA.Center : al === 'r' ? HA.Right : HA.Left; op.verticalAlignment = VA.Baseline; op.secondAlignmentPoint = p(x, y); }
-        const e = t.addText(p(x, y), h, String(s), op); e.textStyle = 'ARIAL'; return e;
+        const op = o(l); if (rot) op.rotation = rot; const q = p(X_(x), Y_(y));
+        if (al) { op.horizontalAlignment = al === 'c' ? HA.Center : al === 'r' ? HA.Right : HA.Left; op.verticalAlignment = VA.Baseline; op.secondAlignmentPoint = q; }
+        const e = t.addText(q, h * K(), String(s), op); e.textStyle = 'ARIAL'; return e;
       },
-      I: (b, l, x, y, sx, sy, rot) => t.addInsert(b, p(x, y), Object.assign(o(l), { scaleFactor: { x: sx || 1, y: sy || sx || 1, z: 1 }, rotationAngle: rot || 0 }))
+      I: (b, l, x, y, sx, sy, rot) => t.addInsert(BN(b), p(X_(x), Y_(y)), Object.assign(o(l), { scaleFactor: { x: (sx || 1) * K(), y: (sy || sx || 1) * K(), z: 1 }, rotationAngle: rot || 0 }))
     };
   }
-  const M = api(d);
+  const M = api(d, true);
 
   /* ---------------- Bloklar (birim boyutlu, ekleme noktası mantıklı yerde) */
   { // PARATONER_UCU: aktif paratoner başlığı, taban ortası (0,0), yükseklik ~620 mm
-    const b = api(d.addBlock('PARATONER_UCU')), l = 'PARATONER';
+    const b = api(d.addBlock(BN('PARATONER_UCU'))), l = 'PARATONER';
     b.R(l, -45, 0, 90, 60);                       // bağlantı manşonu
     b.PL(l, [[-110, 60], [110, 60], [80, 330], [-80, 330]], true); // gövde
     b.PL(l, [[-80, 330], [80, 330], [40, 470], [-40, 470]], true); // üst gövde
@@ -43,29 +50,37 @@ export function paratonerDxf(P, DXF) {
     b.L(l, -95, 200, 95, 200); b.L(l, -90, 240, 90, 240);
   }
   { // KROSE: iletken tutucu, iletken ekseni (0,0), yatay montaj, 60x40
-    const b = api(d.addBlock('KROSE')), l = 'INIS_ILETKENI';
+    const b = api(d.addBlock(BN('KROSE'))), l = 'INIS_ILETKENI';
     b.R(l, -30, -20, 60, 40); b.A(l, 0, 0, 12, 0, 360); b.C(l, -20, 0, 4); b.C(l, 20, 0, 4);
   }
   { // KLEMENS: bağlantı/irtibat klemensi 60x60, 4 cıvata
-    const b = api(d.addBlock('KLEMENS')), l = 'INIS_ILETKENI';
+    const b = api(d.addBlock(BN('KLEMENS'))), l = 'INIS_ILETKENI';
     b.R(l, -30, -30, 60, 60); for (const [x, y] of [[-18, -18], [18, -18], [18, 18], [-18, 18]]) { b.C(l, x, y, 6); b.C(l, x, y, 3); }
   }
   { // TEST_KUTUSU: test klemensi kutusu 100x70, alt orta (0,0)
-    const b = api(d.addBlock('TEST_KUTUSU')), l = 'INIS_ILETKENI';
+    const b = api(d.addBlock(BN('TEST_KUTUSU'))), l = 'INIS_ILETKENI';
     b.R(l, -50, 0, 100, 140); b.R(l, -35, 35, 70, 70); b.C(l, 0, 55, 7); b.C(l, 0, 85, 7); b.L(l, -50, 125, 50, 125);
   }
   { // ELEKTROT: topraklama çubuğu, üst orta (0,0), 1000 mm boy (y ölçeği = L/1000), Ø20
-    const b = api(d.addBlock('ELEKTROT')), l = 'TOPRAKLAMA';
+    const b = api(d.addBlock(BN('ELEKTROT'))), l = 'TOPRAKLAMA';
     b.PL(l, [[-10, 0], [10, 0], [10, -960], [0, -1000], [-10, -960]], true);
   }
   { // ELEKTROT_PLAN: planda topraklama çubuğu sembolü
-    const b = api(d.addBlock('ELEKTROT_PLAN')), l = 'TOPRAKLAMA';
+    const b = api(d.addBlock(BN('ELEKTROT_PLAN'))), l = 'TOPRAKLAMA';
     b.C(l, 0, 0, 150); b.L(l, -220, 0, 220, 0); b.L(l, 0, -220, 0, 220);
   }
 
+  { // FRANKLIN_UCU: kafes üstü yakalama ucu, alt orta (0,0), 1000 mm (y ölçeği = boy/1000)
+    const b = api(d.addBlock(BN('FRANKLIN_UCU'))), l = 'PARATONER';
+    b.PL(l, [[-8, 0], [8, 0], [8, 940], [0, 1000], [-8, 940]], true); b.R(l, -30, 0, 60, 25);
+  }
+  { // CATI_TUTUCU: düz çatı beton bloklu iletken tutucu, alt orta (0,0)
+    const b = api(d.addBlock(BN('CATI_TUTUCU'))), l = 'INIS_ILETKENI';
+    b.PL(l, [[-80, 0], [80, 0], [55, 90], [-55, 90]], true); b.R(l, -12, 90, 24, 30); b.C(l, 0, 105, 6);
+  }
   /* ---------------- Ortak yardımcılar */
   const BB = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
-  function genis(x, y) { BB.x0 = Math.min(BB.x0, x); BB.y0 = Math.min(BB.y0, y); BB.x1 = Math.max(BB.x1, x); BB.y1 = Math.max(BB.y1, y); }
+  function genis(x0_, y0_) { const x = tx(x0_), y = ty(y0_); BB.x0 = Math.min(BB.x0, x); BB.y0 = Math.min(BB.y0, y); BB.x1 = Math.max(BB.x1, x); BB.y1 = Math.max(BB.y1, y); }
   function olcu(x1, y1, x2, y2, off, h, metin) { // hizalı ölçü: çizgiler + eğik çentik + yazı
     const dx = x2 - x1, dy = y2 - y1, Lg = Math.hypot(dx, dy) || 1, ux = dx / Lg, uy = dy / Lg, nx = -uy, ny = ux;
     const a = [x1 + nx * off, y1 + ny * off], b = [x2 + nx * off, y2 + ny * off], s = Math.sign(off) || 1;
@@ -98,7 +113,7 @@ export function paratonerDxf(P, DXF) {
      DETAY 1 — PARATONER TESİSATI PRENSİP MONTAJ ŞEMASI (kesit, 1:1)
      ================================================================= */
   let X = 0;
-  {
+  function eseD1() {
     const H = P.binaH, hm = P.direkH, dep = P.elektrotDerinlik, Le = P.elektrotBoy, a = P.elektrotAralik, n = P.elektrotSayisi;
     const G = dep + Le + 2500;                 // zemin kotu (çizimde)
     const bx = X + Math.max(3000, 1500 + (n - 1) * a + 2500); // yapı dış duvarı
@@ -180,10 +195,13 @@ export function paratonerDxf(P, DXF) {
   /* =================================================================
      DETAY 2 — MONTAJ ELEMANLARI DETAYLARI (gerçek ölçü, mm)
      ================================================================= */
-  {
+  const OLC = P.parcaOlcek === 5 ? 5 : 1, olcYazi = OLC === 5 ? 'Ölçek 5:1 (gerçek ölçüler mm)' : 'Ölçek 1:1 (mm)';
+  function montajElemanlari() {
     const hT = 18, ox = X, oy = 300;
-    // a) Direk indirme kroşesi (plan + açılım)
+    TX.ox = ox; TX.oy = 0; TX.k = OLC;
     let x = ox + 150, y = oy + 700;
+    if (P.yontem === 'ese' || !P.yontem) {
+    // a) Direk indirme kroşesi (plan + açılım)
     M.R('INIS_ILETKENI', x, y, 245, 60); M.C('INIS_ILETKENI', x + 20, y + 30, 5); M.C('INIS_ILETKENI', x + 225, y + 30, 5);
     M.L('INIS_ILETKENI', x + 60, y, x + 60, y + 60); M.L('INIS_ILETKENI', x + 193, y, x + 193, y + 60);
     olcu(x, y + 60, x + 60, y + 60, 40, hT, '60'); olcu(x + 60, y + 60, x + 193, y + 60, 40, hT, '133'); olcu(x + 193, y + 60, x + 245, y + 60, 40, hT, '52');
@@ -197,6 +215,14 @@ export function paratonerDxf(P, DXF) {
     M.C('PARATONER', x - dR - 30, y - 3, 5); M.C('PARATONER', x + dR + 30, y - 3, 5); M.C('PARATONER', x, y, P.direkCapMm / 2);
     olcu(x - P.direkCapMm / 2, y - 40, x + P.direkCapMm / 2, y - 40, -20, hT, 'Ø' + f1(P.direkCapMm));
     M.T('YAZI', x, y - 150, hT * 1.2, 'DİREK TESPİT KELEPÇESİ (' + P.direkCap + ')', 'c'); M.T('YAZI', x, y - 180, hT * 0.8, 'sac kalınlığı 2 mm', 'c');
+    } else {
+      x = ox + 330; y = oy + 650;
+      M.I('CATI_TUTUCU', 'INIS_ILETKENI', x, y, 1.5); M.L('INIS_ILETKENI', x - 250, y + 157, x + 250, y + 157);
+      olcu(x - 120, y, x + 120, y, -30, hT, '240'); M.T('YAZI', x, y - 110, hT * 1.2, 'ÇATI İLETKEN TUTUCUSU (beton bloklu)', 'c'); M.T('YAZI', x, y - 140, hT * 0.8, 'yatay yüzeyde aralık 1000 mm', 'c');
+      x = ox + 800; y = oy + 600;
+      M.L('INIS_ILETKENI', x - 200, y, x + 200, y); M.L('INIS_ILETKENI', x, y - 200, x, y + 200); M.I('KLEMENS', 'INIS_ILETKENI', x, y, 2);
+      M.T('YAZI', x, y - 260, hT * 1.2, 'ÇAPRAZ BAĞLANTI KLEMENSİ', 'c'); M.T('YAZI', x, y - 290, hT * 0.8, 'kafes düğüm noktaları', 'c');
+    }
     // c) Duvar kroşesi (iletken tutucu)
     x = ox + 200; y = oy + 250;
     M.I('KROSE', 'INIS_ILETKENI', x, y, 2, 2);
@@ -215,14 +241,14 @@ export function paratonerDxf(P, DXF) {
     M.L('INIS_ILETKENI', x - 250, y + 12, x + 60, y + 12); M.L('INIS_ILETKENI', x - 250, y - 12, x + 60, y - 12);
     olcu(x - 60, y + 60, x + 60, y + 60, 30, hT, '120');
     M.T('YAZI', x, y - 290, hT * 1.2, 'ELEKTROT – İLETKEN BAĞLANTISI', 'c'); M.T('YAZI', x, y - 320, hT * 0.8, P.iletken + ' / Ø20 elektrot', 'c');
-    cerceve(ox, oy - 450, ox + 1150, oy + 900, 'MONTAJ ELEMANLARI DETAYLARI', 'Ölçek 1:1 (mm)', 45);
-    X = ox + 1150 + 4000;
+    cerceve(ox, oy - 450, ox + 1150, oy + 900, 'MONTAJ ELEMANLARI DETAYLARI', olcYazi, 45);
+    TX.k = 1; X = ox + 1150 * OLC + 4000;
   }
 
   /* =================================================================
      DETAY 3 — AKTİF PARATONER MONTAJI PRENSİP ŞEMASI (+ hesap tabloları)
      ================================================================= */
-  {
+  function eseD3() {
     const ox = X, hm = P.direkH, hT = 160, base = 2500, mx = ox + 2500;
     // çatı ve parapet
     M.L('YAPI', ox + 500, base, ox + 5200, base); M.L('YAPI', ox + 500, base - 250, ox + 5200, base - 250);
@@ -277,8 +303,9 @@ export function paratonerDxf(P, DXF) {
   /* =================================================================
      DETAY 4 — AKSESUAR VE BAĞLANTI DETAYLARI (+ kazayağı planı)
      ================================================================= */
-  {
+  function eseD4() {
     const ox = X, hT = 18, oy = 400;
+    TX.ox = ox; TX.oy = oy; TX.k = OLC;
     // a) elektrot başlığı
     let x = ox + 250, y = oy + 900;
     M.R('TOPRAKLAMA', x - 10, y - 300, 20, 300); M.R('TOPRAKLAMA', x - 45, y - 60, 90, 90); M.C('TOPRAKLAMA', x - 25, y - 15, 7); M.C('TOPRAKLAMA', x + 25, y - 15, 7);
@@ -296,8 +323,10 @@ export function paratonerDxf(P, DXF) {
     M.R('PARATONER', x - 45, y + 25, 90, 60); M.L('INIS_ILETKENI', x + 45, y + 55, x + 200, y + 55);
     M.T('YAZI', x + 130, y + 75, hT, 'AKIM TUTUCU'); M.T('YAZI', x + 130, y - 30, hT, 'REDÜKSİYON'); M.T('YAZI', x + 130, y + 5, hT, 'TABLİYE');
     M.T('YAZI', x, y - 360, hT * 1.2, 'BAŞLIK BAĞLANTISI', 'c');
+    if (OLC !== 1) M.T('YAZI', ox + 650, oy + 1150, hT * 1.1, 'PARÇALAR ' + olcYazi.toUpperCase(), 'c');
+    TX.k = 1;
     // d) kazayağı topraklama planı (gerçek ölçü)
-    const n = P.elektrotSayisi, a = P.elektrotAralik, cx = ox + 3200, cy = oy + 200;
+    const n = P.elektrotSayisi, a = P.elektrotAralik, cx = ox + 1300 * OLC + 1900, cy = oy + 200;
     M.R('YAPI', cx - 1500, cy - 600, 1500, 3000); M.T('YAZI', cx - 750, cy + 900, 120, 'BİNA', 'c');
     M.C('PARATONER', cx - 600, cy + 400, 60); M.T('YAZI', cx - 600, cy + 520, 70, 'İNİŞ', 'c');
     // ilk elektrot binaya 1 m; diğerleri ilk elektrottan yelpaze (kazayağı)
@@ -314,9 +343,117 @@ export function paratonerDxf(P, DXF) {
     M.T('YAZI', cx - 1500, ty0 - 200, 100, 'Hedef R ≤ ' + f1(P.hedefR) + ' Ω' + (P.olculenR ? ' · ölçülen ' + f1(P.olculenR) + ' Ω' : ''), 'l');
     M.T('YAZI', cx - 1500, ty0 - 380, 80, 'Direnç sağlanamazsa ilave kazayağı eklenir; elektrotlar arası en az 2 × L.', 'l');
     const x1 = Math.max(kxMax + 800, ox + 1500);
-    cerceve(ox, Math.min(oy - 600, ty0 - 700), x1, Math.max(oy + 1300, kyMax + 700, cy + 2700), 'AKSESUAR VE BAĞLANTI DETAYLARI', 'Ölçek 1:1 (mm)', 250);
+    cerceve(ox, Math.min(oy - 600 * OLC, ty0 - 700), x1, Math.max(oy + 1300 * OLC, kyMax + 700, cy + 2700), 'AKSESUAR VE BAĞLANTI DETAYLARI', OLC === 5 ? 'Parçalar 5:1, kazayağı planı 1:1 (mm)' : 'Ölçek 1:1 (mm)', 250);
     X = x1 + 4000;
   }
+
+  /* =================================================================
+     FARADAY / FRANKLIN — 1: ÇATI YAKALAMA SİSTEMİ PLANI (1:1 mm)
+     ================================================================= */
+  function farD1() {
+    const G = P.plan, ox = X + 3000, oy = 3000, hT = 300;
+    const X_ = x => ox + x, Y_ = y => oy + y;
+    M.PL('YAPI', G.pts.map(q => [X_(q[0]), Y_(q[1])]), true);
+    G.cizgiler.forEach(c => M.L('INIS_ILETKENI', X_(c[0]), Y_(c[1]), X_(c[2]), Y_(c[3])));
+    G.uclar.forEach(u => { M.C('PARATONER', X_(u[0]), Y_(u[1]), 120); if (G.ucR) M.C('PARATONER', X_(u[0]), Y_(u[1]), G.ucR); });
+    G.inisler.forEach((q, i) => { M.R('INIS_ILETKENI', X_(q[0]) - 200, Y_(q[1]) - 200, 400, 400); M.T('YAZI', X_(q[0]) + 350, Y_(q[1]) + 350, 220, 'İ-' + (i + 1)); });
+    const xs = G.pts.map(q => q[0]), ys = G.pts.map(q => q[1]), W0 = Math.max(...xs), H0 = Math.max(...ys);
+    olcu(X_(0), Y_(0), X_(W0), Y_(0), -1500, hT, f0(W0));
+    olcu(X_(0), Y_(0), X_(0), Y_(H0), 1500, hT, f0(H0));
+    if (G.goz) olcu(X_(G.goz[0]), Y_(H0), X_(G.goz[0] + G.goz[1]), Y_(H0), 1200, hT * 0.8, 'göz ' + f0(G.goz[1]));
+    const lx = X_(W0) + 2500, ly = Y_(H0);
+    const LEJ = P.yontem === 'far'
+      ? ['KAFES SİSTEMİ — Sınıf ' + sev, 'Kafes gözü en fazla ' + G.gozMetin + ' (ÇŞB Tablo-2)', 'Kafes iletkeni: ' + P.iletken, 'Franklin ucu: Ø16 mm, ' + f0(P.ucBoy) + ' mm, aralık ' + f0(P.ucAralik) + ' mm', 'İniş sayısı: ' + P.inisSayisi + ' (aralık en fazla ' + f0(P.inisAralik) + ' mm)', 'Çatı iletkeni toplam ≈ ' + f0(P.catiIletkenM) + ' m']
+      : ['FRANKLİN ÇUBUKLARI — Sınıf ' + sev, 'Çubuk: Ø16 mm, h = ' + f0(P.ucBoy) + ' mm', 'Koruma yarıçapı (çatı) ' + f1(G.ucR / 1000) + ' m', 'Çubuk sayısı: ' + G.uclar.length, 'Bağlantı iletkeni: ' + P.iletken, 'İniş sayısı: ' + P.inisSayisi];
+    LEJ.forEach((s, i) => M.T('YAZI', lx, ly - i * 500, i ? 260 : 330, s));
+    M.R('INIS_ILETKENI', lx, ly - LEJ.length * 500 - 400, 400, 400); M.T('YAZI', lx + 600, ly - LEJ.length * 500 - 300, 240, 'iniş noktası (test klemensli)');
+    M.C('PARATONER', lx + 200, ly - LEJ.length * 500 - 900, 120); M.T('YAZI', lx + 600, ly - LEJ.length * 500 - 1000, 240, P.yontem === 'far' ? 'Franklin ucu' : 'Franklin çubuğu ve koruma dairesi');
+    const x1 = lx + 9000;
+    cerceve(X, 0, x1, Y_(H0) + 2500, 'ÇATI YAKALAMA SİSTEMİ PLANI', 'Ölçek 1:1 (mm) · ' + (P.yontem === 'far' ? 'Faraday kafesi' : 'Franklin çubukları') + ' · Seviye ' + sev, 500);
+    X = x1 + 4000;
+  }
+  /* FARADAY / FRANKLIN — 2: İNİŞ İLETKENİ VE TOPRAKLAMA PRENSİP ŞEMASI */
+  function farD2() {
+    const H = P.binaH, dep = P.elektrotDerinlik, Le = P.elektrotBoy, hT = 220, B = P.topraklamaTip.indexOf('B') === 0;
+    const G = dep + Le + 2500, bx = X + 6000, roof = G + H, Bw = 8000;
+    M.PL('YAPI', [[bx, G], [bx, roof + 600], [bx + 250, roof + 600], [bx + 250, roof], [bx + Bw, roof]], false);
+    M.L('YAPI', bx + 250, roof - 250, bx + Bw, roof - 250); M.L('YAPI', bx + 250, roof - 250, bx + 250, G);
+    for (let k = 1; k * 3000 < H; k++) M.L('YAPI', bx + 250, G + k * 3000, bx + Bw, G + k * 3000);
+    M.L('YAPI', X + 500, G, bx + Bw, G); for (let x = X + 600; x < bx + Bw; x += 600) M.L('YAPI', x, G, x - 250, G - 250);
+    M.T('YAZI', bx + Bw / 2, G + H / 2, hT * 1.2, 'BİNA', 'c');
+    // çatı: parapet üstü iletken + Franklin ucu, çatı tutucuları
+    const xi = bx - 80, yTk = G + P.boruBoy + P.testUst;
+    M.PL('INIS_ILETKENI', [[bx + Bw, roof + 120], [bx + 250, roof + 120], [bx + 125, roof + 600], [xi, roof + 600], [xi, G - dep]], false);
+    for (let x = bx + 900; x < bx + Bw; x += 1000) M.I('CATI_TUTUCU', 'INIS_ILETKENI', x, roof);
+    const xf = P.yontem === 'far' ? bx + 125 : bx + Bw / 2, yf = P.yontem === 'far' ? roof + 600 : roof + 120;
+    M.I('FRANKLIN_UCU', 'PARATONER', xf, yf, 1, P.ucBoy / 1000);
+    for (let y = roof + 600 - P.kroseAralik; y > yTk + 300; y -= P.kroseAralik) M.I('KROSE', 'INIS_ILETKENI', xi, y, 1, 1, 90);
+    M.R('INIS_ILETKENI', xi - 25, G, 50, P.boruBoy); M.I('TEST_KUTUSU', 'INIS_ILETKENI', xi, yTk);
+    if (B) { // B tipi halka: binadan 1 m, 500 mm derinlik (kesitte nokta)
+      M.L('TOPRAKLAMA', xi, G - 500, xi - 1000, G - 500); M.C('TOPRAKLAMA', xi - 1000, G - 500, 60); M.C('TOPRAKLAMA', xi - 1000, G - 500, 25);
+      olcu(xi - 1000, G - 500, xi, G - 500, -500, 150, '1000'); olcu(xi - 1000, G, xi - 1000, G - 500, -500, 150, '500');
+      etiket(xi - 1000, G - 560, xi - 3500, G - 2200, hT, ['HALKA TOPRAKLAYICI (B tipi)', P.iletken + ', binadan 1 m, 500 mm derinlik', 'en az %80\'i toprakla temasta', 'Hedef R ≤ ' + f1(P.hedefR) + ' Ω']);
+    } else {
+      const n = P.elektrotSayisi, a = P.elektrotAralik;
+      for (let i = 0; i < n; i++) M.I('ELEKTROT', 'TOPRAKLAMA', xi - 1500 - i * a, G - dep, 1, Le / 1000);
+      M.L('TOPRAKLAMA', xi, G - dep, xi - 1500 - (n - 1) * a, G - dep);
+      olcu(xi - 1500, G - dep, xi - 1500, G - dep - Le, -500, 150, 'L = ' + f0(Le));
+      etiket(xi - 1500, G - dep - Le * 0.5, xi - 1500 - (n - 1) * a - 300, G - dep - Le - 700, hT, ['TOPRAK ELEKTRODU (A tipi)', n + ' adet, L = ' + f0(Le) + ' mm', 'Hedef R ≤ ' + f1(P.hedefR) + ' Ω']);
+    }
+    olcu(bx + Bw, G, bx + Bw, roof, -900, hT, 'H = ' + f0(H) + ' mm');
+    olcu(xi - 25, G, xi - 25, G + P.boruBoy, 700, 160, f0(P.boruBoy));
+    olcu(xi, G + P.boruBoy, xi, yTk, -700, 120, f0(P.testUst));
+    olcu(xi, roof + 600 - P.kroseAralik, xi, roof + 600 - 2 * P.kroseAralik, 900, 130, f0(P.kroseAralik));
+    etiket(xf, yf + P.ucBoy * 0.6, xf + (P.yontem === 'far' ? -2600 : 1500), yf + P.ucBoy + 300, hT, [P.yontem === 'far' ? 'FRANKLİN UCU (kafes üstü)' : 'FRANKLİN ÇUBUĞU', 'Ø16 mm, ' + f0(P.ucBoy) + ' mm']);
+    etiket(bx + 1900, roof + 60, bx + 2500, roof + 1800, hT, ['ÇATI İLETKEN TUTUCUSU', 'aralık 1000 mm']);
+    etiket(xi, G + H * 0.6, xi - 2400, G + H * 0.64, hT, ['İNİŞ İLETKENİ', P.iletken, 'tespit aralığı ' + f0(P.kroseAralik) + ' mm']);
+    etiket(xi + 50, yTk + 70, xi - 2400, yTk + 1100, hT, ['TEST KLEMENSİ', 'zeminden ' + f0(yTk - G) + ' mm']);
+    etiket(xi + 25, G + P.boruBoy * 0.4, xi - 2400, G + 600, hT, ['KORUYUCU BORU', P.boruCap + ', ' + f0(P.boruBoy) + ' mm']);
+    const nx = bx + Bw + 2500, ny = roof, nh = 170;
+    const NOT = ['NOTLAR (ÇŞB Elk. Tes. Genel Teknik Şartnamesi Bölüm 7)',
+      '1. Kafes aralığı ve iniş aralığı Tablo-2\'ye göre: Sınıf ' + sev + ' için ' + (P.plan && P.plan.gozMetin || '') + ', iniş aralığı ' + f0(P.inisAralik) + ' mm.',
+      '2. Kesitler Tablo-5: bakır yakalama 35, iniş 16, toprak bağlantısı 50 mm²; TS EN 62305-3 için 50 mm².',
+      '3. Kafes üstünde 5–10 m aralıklı, en az 30 cm boyunda Franklin uçları bulunur.',
+      '4. İletken tespit aralıkları (Tablo-3): yatay 1000 mm, düşey 1000 mm (20 m üstü 750, 25 m üstü 500).',
+      '5. Büyük çatılarda sıcaklık uzamasını karşılayan genleşme parçaları kullanılır.',
+      '6. İniş iletkeni zeminden 2 m\'ye kadar koruyucu boru içinde; test klemensi borunun 200–300 mm üstünde.',
+      '7. Topraklama ' + (B ? 'B tipi halka; %80\'i toprak içinde' : 'A tipi; her inişe elektrot') + '; direnç en fazla 10 Ω.',
+      '8. Baca, anten, klima gibi çatı çıkıntıları koruma altına alınır ve eşpotansiyel bağlanır.',
+      '9. Bakım yılda bir yapılır; süreklilik ve topraklama direnci ölçülüp kayda geçirilir.'];
+    NOT.forEach((s, i) => M.T('YAZI', nx, ny - i * nh * 1.6, i ? nh : nh * 1.2, s));
+    cerceve(X, 0, nx + 11000, Math.max(roof + 600, yf) + P.ucBoy + 2000, 'İNİŞ İLETKENİ VE TOPRAKLAMA PRENSİP ŞEMASI', 'Ölçek 1:1 (mm) · ' + P.topraklamaTip, 450);
+    X = nx + 11000 + 4000;
+  }
+  /* FARADAY / FRANKLIN — 4: AKSESUAR VE BAĞLANTI DETAYLARI */
+  function farD4() {
+    const ox = X, hT = 18, oy = 400;
+    TX.ox = ox; TX.oy = oy; TX.k = OLC;
+    // genleşme parçası
+    let x = ox + 250, y = oy + 800;
+    M.PL('INIS_ILETKENI', [[x - 220, y], [x - 60, y], [x - 60, y + 120], [x + 60, y + 120], [x + 60, y], [x + 220, y]], false);
+    M.I('KLEMENS', 'INIS_ILETKENI', x - 120, y, 0.8); M.I('KLEMENS', 'INIS_ILETKENI', x + 120, y, 0.8);
+    olcu(x - 60, y + 120, x + 60, y + 120, 30, hT, '120');
+    M.T('YAZI', x, y - 90, hT * 1.2, 'GENLEŞME PARÇASI', 'c'); M.T('YAZI', x, y - 120, hT * 0.8, 'uzun çatı iletkenlerinde', 'c');
+    // Franklin ucu montajı (parapet/çatı)
+    x = ox + 700; y = oy + 450;
+    M.R('YAPI', x - 150, y - 100, 300, 100); M.I('FRANKLIN_UCU', 'PARATONER', x, y, 1, Math.min(P.ucBoy, 600) / 1000);
+    M.I('KLEMENS', 'INIS_ILETKENI', x, y + 12, 0.7); M.L('INIS_ILETKENI', x - 250, y + 12, x + 250, y + 12);
+    M.T('YAZI', x, y - 160, hT * 1.2, P.yontem === 'far' ? 'FRANKLİN UCU MONTAJI' : 'FRANKLİN ÇUBUĞU MONTAJI', 'c'); M.T('YAZI', x, y - 190, hT * 0.8, 'Ø16 mm, ' + f0(P.ucBoy) + ' mm (çizimde kısaltılmış)', 'c');
+    // T bağlantı
+    x = ox + 1100; y = oy + 750;
+    M.L('INIS_ILETKENI', x - 200, y, x + 200, y); M.L('INIS_ILETKENI', x, y, x, y - 220); M.I('KLEMENS', 'INIS_ILETKENI', x, y, 1.6);
+    M.T('YAZI', x, y - 290, hT * 1.2, 'T BAĞLANTI KLEMENSİ', 'c');
+    // çatı kenarı / parapet kroşesi
+    x = ox + 300; y = oy + 200;
+    M.R('YAPI', x - 120, y - 150, 240, 150); M.I('KROSE', 'INIS_ILETKENI', x, y + 20, 2); M.L('INIS_ILETKENI', x - 250, y + 20, x + 250, y + 20);
+    M.T('YAZI', x, y - 210, hT * 1.2, 'PARAPET KROŞESİ', 'c');
+    TX.k = 1;
+    const x1 = ox + 1400 * OLC;
+    cerceve(ox, oy - 500 * OLC, x1, oy + 1100 * OLC, 'AKSESUAR VE BAĞLANTI DETAYLARI', olcYazi, 60 * OLC);
+    X = x1 + 4000;
+  }
+  if (P.yontem === 'far' || P.yontem === 'fra') { farD1(); farD2(); montajElemanlari(); farD4(); }
+  else { eseD1(); montajElemanlari(); eseD3(); eseD4(); }
 
   /* ---------------- Genel çerçeve ve BEY PROJE anteti (sağ alt) */
   {
@@ -334,7 +471,7 @@ export function paratonerDxf(P, DXF) {
       M.T('YAZI', ax + 200, yy + 200, 160, r[0]); M.T('YAZI', ax + 2000, yy + 200, 180, r[1]);
     });
     M.L('CERCEVE', ax + 1800, ay, ax + 1800, ay + Hh - rh);
-    M.T('YAZI', X0 + 600, Y0 + 600, 260, 'YILDIRIMDAN KORUNMA DETAY PAFTASI — Birim mm, ölçek 1:1 — ÇŞB Elektrik Tesisatı Genel Teknik Şartnamesi Bölüm 7');
+    M.T('YAZI', X0 + 600, Y0 + 600, 260, 'YILDIRIMDAN KORUNMA DETAY PAFTASI — Birim mm — ÇŞB Elektrik Tesisatı Genel Teknik Şartnamesi Bölüm 7 · TS EN 62305-3');
   }
   return d.stringify();
 }

@@ -282,8 +282,19 @@
 
   /* ================================================================ 4) BAKIM TAKVİMİ */
   var SONRAKI_RE = /(bir\s+)?sonraki\s+(periyodik\s+)?kontrol|sonraki\s+kontrol\s+tarihi|geçerlilik\s+tarihi\s*\(rapor\)/i;
+  /* Yıldırımdan korunma (paratoner) projelerindeki yıllık muayeneler */
+  function prtKayitlari() {
+    var P = {}; try { P = JSON.parse(localStorage.getItem('bey-paratoner-projeler')) || {}; } catch (e) { }
+    var L = [];
+    Object.keys(P).forEach(function (id) {
+      var m = []; try { m = JSON.parse(P[id].muay || '[]'); } catch (e) { }
+      if (!m.length) return; var d = new Date(m[0].t); if (isNaN(d)) return; d.setFullYear(d.getFullYear() + 1);
+      L.push({ id: 'prt-' + id, tarih: d, ad: 'Paratoner muayenesi — ' + (P[id].pAd || ''), tur: 'Yıldırımdan korunma muayenesi', tesis: P[id].pAd || '', tesisId: 'prt-' + id });
+    });
+    return L;
+  }
   function takvimKayitlari() {
-    var DB = DBR(), R = RAP(); if (!DB || !R) return [];
+    var DB = DBR(), R = RAP(); if (!DB || !R) return prtKayitlari();
     var L = [];
     Object.keys(DB.raporlar || {}).forEach(function (id) {
       var rp = DB.raporlar[id], tpl = R.sablonlar[rp.tpl]; if (!tpl || rp.ar) return;
@@ -297,7 +308,7 @@
     /* Aynı tesis + tür için yalnızca en son raporun tarihi geçerli */
     var son = {};
     L.forEach(function (x) { var k = (x.tesisId || x.id) + '|' + x.tur; var rp = DB.raporlar[x.id]; if (!son[k] || (rp.g || 0) > (DB.raporlar[son[k].id].g || 0)) son[k] = x; });
-    return Object.keys(son).map(function (k) { return son[k]; });
+    return Object.keys(son).map(function (k) { return son[k]; }).concat(prtKayitlari());
   }
   function icsMetin(liste) {
     function t(d) { return d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
@@ -309,7 +320,7 @@
     });
     s.push('END:VCALENDAR'); return s.join('\r\n');
   }
-  function raporAc(id) { var R = RAP(); if (!R) return; ekranKapat(true); setTimeout(function () { R.ac(); setTimeout(function () { R.duzenle(id); }, 60); }, 80); }
+  function raporAc(id) { if (String(id).indexOf('prt-') === 0) { try { localStorage.setItem('bey-paratoner-v4', String(id).slice(4)); } catch (e) { } location.href = 'paratoner.html#muayene'; return; } var R = RAP(); if (!R) return; ekranKapat(true); setTimeout(function () { R.ac(); setTimeout(function () { R.duzenle(id); }, 60); }, 80); }
   function bakimTakvimi() {
     ekranAc('Bakım Takvimi', function (g) {
       var L = takvimKayitlari(), tarihli = L.filter(function (x) { return x.tarih; }).sort(function (a, b) { return a.tarih - b.tarih; }), tarihsiz = L.filter(function (x) { return !x.tarih; });
