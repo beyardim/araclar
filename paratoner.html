@@ -115,6 +115,7 @@ td.n,th.n{text-align:end;white-space:nowrap}
 <label>C1 / CD · Çevre<select id="C1"><option value="0.25">Aynı/daha yüksek yapı ve ağaçlarla çevrili (0,25)</option><option value="0.5">Daha alçak yapılarla çevrili (0,5)</option><option value="1">Yüksekliğinin 3 katı mesafede yapı yok (1)</option><option value="2">Tepe üzerinde, yalnız (2)</option></select></label>
 <label class="nfcF">C2 · Yapı malzemesi<select id="C2y"><option value="m">Metal</option><option value="o">Olağan (betonarme, tuğla)</option><option value="y">Yanıcı (ahşap vb.)</option></select></label>
 <label class="nfcF">C2 · Çatı malzemesi<select id="C2c"><option value="m">Metal</option><option value="o">Olağan</option><option value="y">Yanıcı</option></select></label>
+<label class="nfcF">C2 elle (boş = tablo)<input id="C2m" inputmode="decimal" title="Bazı onaylı projelerde tuğla/beton yapı + kiremit çatı için 1,5 kullanılıyor"></label>
 <label class="nfcF">C3 · İçerik<select id="C3"><option value="0.5">Değersiz, yanmaz (0,5)</option><option value="1">Olağan değer / normal yanıcı (1)</option><option value="2">Yüksek değer / kolay yanıcı (2)</option><option value="3">Paha biçilmez, çok yanıcı, patlayıcı (3)</option></select></label>
 <label class="nfcF">C4 · Kullanım<select id="C4"><option value="0.5">Boş / insansız (0,5)</option><option value="1">Normal kullanım (1)</option><option value="3">Tahliyesi zor, panik riski (3)</option></select></label>
 <label class="nfcF">C5 · Sonuç<select id="C5"><option value="1">Hizmet sürekliliği gerekmez, çevreye etkisi yok (1)</option><option value="5">Hizmet sürekliliği gerekli, sınırlı çevre etkisi (5)</option><option value="10">Çevreye ciddi etki (10)</option></select></label>
@@ -253,9 +254,9 @@ td.n,th.n{text-align:end;white-space:nowrap}
 <script>
 {
 const $=id=>document.getElementById(id);
-const IDS=['pAd','pAdres','pHaz','pTar','shp','L','W','na','nb','H','ho','rY','Td','ngF','Ngd','C1','C2y','C2c','C3','C4','C5','PLD','LF','rf','rp','hz','rt','PTA','nL','CI','CT','CE','LL','tz','lvlSel','eseEd','dT','hm','mx','my','Lh','farRule','fa','fl','hr','angSrc','angM','heq','hcon','mat','km','lsep','dsep','seb','nServ','il','pre','isc','rho','tip','elek','Lk','nk','Ls'];
+const IDS=['pAd','pAdres','pHaz','pTar','shp','L','W','na','nb','H','ho','rY','Td','ngF','Ngd','C1','C2y','C2c','C2m','C3','C4','C5','PLD','LF','rf','rp','hz','rt','PTA','nL','CI','CT','CE','LL','tz','lvlSel','eseEd','dT','hm','mx','my','Lh','farRule','fa','fl','hr','angSrc','angM','heq','hcon','mat','km','lsep','dsep','seb','nServ','il','pre','isc','rho','tip','elek','Lk','nk','Ls'];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const SAMPLE={pAd:'Örnek depo binası',pAdres:'Kocaeli',pHaz:'Barış Efe Yardım · BEY PROJE',pTar:today(),shp:'d',na:'15',nb:'8',L:'40',W:'20',H:'12',ho:'2',rY:'nfc',Td:'20',ngF:'a',Ngd:'4',C1:'0.5',C2y:'o',C2c:'o',C3:'2',C4:'1',C5:'1',LF:'0.02',rf:'0.01',rp:'0.5',hz:'2',rt:'0.01',PTA:'1',nL:'2',CI:'0.5',CT:'1',CE:'0.5',LL:'1000',tz:'8760',lvlSel:'auto',eseEd:'csb',dT:'30',hm:'5',mx:'20',my:'10',Lh:'',farRule:'max',fa:'10',fl:'0.5',hr:'3',angSrc:'csb',angM:'45',mat:'cu',km:'1',lsep:'',heq:'1.5',hcon:'0.1',dsep:'1.5',seb:'tncs',nServ:'3',il:'Kocaeli',pre:'',isc:'35',PLD:'1',rho:'50',tip:'A',elek:'k',Lk:'2',nk:'4',Ls:'10',method:'ese'};
+const SAMPLE={pAd:'Örnek depo binası',pAdres:'Kocaeli',pHaz:'Barış Efe Yardım · BEY PROJE',pTar:today(),shp:'d',na:'15',nb:'8',L:'40',W:'20',H:'12',ho:'2',rY:'nfc',Td:'20',ngF:'a',Ngd:'4',C1:'0.5',C2y:'o',C2c:'o',C2m:'',C3:'2',C4:'1',C5:'1',LF:'0.02',rf:'0.01',rp:'0.5',hz:'2',rt:'0.01',PTA:'1',nL:'2',CI:'0.5',CT:'1',CE:'0.5',LL:'1000',tz:'8760',lvlSel:'auto',eseEd:'csb',dT:'30',hm:'5',mx:'20',my:'10',Lh:'',farRule:'max',fa:'10',fl:'0.5',hr:'3',angSrc:'csb',angM:'45',mat:'cu',km:'1',lsep:'',heq:'1.5',hcon:'0.1',dsep:'1.5',seb:'tncs',nServ:'3',il:'Kocaeli',pre:'',isc:'35',PLD:'1',rho:'50',tip:'A',elek:'k',Lk:'2',nk:'4',Ls:'10',method:'ese'};
 let method='ese';
 const KEY='bey-paratoner-v4',PKEY='bey-paratoner-projeler',FKEY='bey-paratoner-fiyat';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -272,7 +273,7 @@ const MESH={1:5,2:10,3:15,4:20},DOWN_CSB={1:10,2:15,3:20,4:25},DOWN_IEC={1:10,2:
 const KES={cu:{ad:'Bakır',csb:[35,16,50],iec:[50,50,50],oner:'Cu şerit 25×2 mm (50 mm²) veya Ø8 Cu (50 mm²)',ese:'Cu şerit 30×2 mm (60 mm²)'},al:{ad:'Alüminyum',csb:[70,25,null],iec:[70,70,null],oner:'Al Ø10 mm (78 mm²)',ese:'Al Ø10 mm veya 95 mm² Al'},fe:{ad:'Galvaniz çelik',csb:[50,50,80],iec:[50,50,90],oner:'Galv. şerit 30×3,5 mm (105 mm²)',ese:'Galv. şerit 30×3,5 mm (105 mm²) — Tablo-6 dışı, Cu/paslanmaz önerilir'}};
 
 function angleCSB(cls,h){const a=ANG[cls];if(h<=20)return a[0];for(let i=0;i<3;i++){if(h<=ANGH[i+1]){if(a[i+1]==null)return null;return a[i]+(a[i+1]-a[i])*(h-ANGH[i])/(ANGH[i+1]-ANGH[i])}}return null}
-function RpF(h,D,dL){if(h<2)return 0;if(h<5)return h*RpF(5,D,dL)/5;const v=h*(2*D-h)+dL*(2*D+dL);return v>0?Math.sqrt(v):0}
+function RpF(h,D,dL){h=Math.min(h,D);if(h<2)return 0;if(h<5)return h*RpF(5,D,dL)/5;const v=h*(2*D-h)+dL*(2*D+dL);return v>0?Math.sqrt(v):0}
 function l1F(cls,rho){if(cls===1)return rho<=500?5:0.03*rho-10;if(cls===2)return rho<=500?5:0.02*rho-5;return 5}
 function kroseV(H){return H>25?.5:H>20?.75:1}
 function polyOf(L,W,isL,a,b){return isL?[[0,0],[L,0],[L,W-b],[L-a,W-b],[L-a,W],[0,W]]:[[0,0],[L,0],[L,W],[0,W]]}
@@ -295,7 +296,7 @@ function calc(){
   const Td=nz('Td',0),ngF=$('ngF').value;
   const Ng=ngF==='a'?0.1*Td:ngF==='b'?0.04*Math.pow(Td,1.25):nz('Ngd',0);
   const Ae=L*W+6*H*(L+W)+9*Math.PI*H*H;
-  const C1=+$('C1').value,C2=C2M[$('C2y').value][$('C2c').value],C3=+$('C3').value,C4=+$('C4').value,C5=+$('C5').value,C=C2*C3*C4*C5;
+  const C1=+$('C1').value,C2=isFinite(n('C2m'))?n('C2m'):C2M[$('C2y').value][$('C2c').value],C3=+$('C3').value,C4=+$('C4').value,C5=+$('C5').value,C=C2*C3*C4*C5;
   const Nd=Ng*Ae*C1*1e-6,Nc=5.5e-3/C;
   const rY=$('rY').value;let req,E=0,lvl,iec=null;
   if(rY==='nfc'){req=Nd>Nc;E=req?1-Nc/Nd:0;lvl=!req?4:E>0.98?0:E>0.95?1:E>0.90?2:E>0.80?3:4}
