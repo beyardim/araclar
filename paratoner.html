@@ -245,7 +245,7 @@ td.n,th.n{text-align:end;white-space:nowrap}
 <p class="mut" id="topAcik" style="margin:-8px 4px 0"></p>
 <details class="ayr"><summary><span>Ayrıntılı ayarlar · topraklama</span></summary><div class="ayr-ic"><div class="grid"><label>Düzenleme<select id="tip"><option value="A">Tip A · her inişe elektrot</option><option value="B">Tip B · halka topraklayıcı</option></select><small class="ip">Aktif paratonerde A tipi</small></label>
 <label>Elektrot çapı<select id="eCap"><option value="14">Ø14 mm</option><option value="16">Ø16 mm</option><option value="19">Ø19 mm</option><option value="20">Ø20 mm som bakır</option></select><small class="ip">Genelde Ø20 som bakır</small></label>
-<label>Elektrot aralığı (m)<input id="ka" inputmode="decimal" title="En az elektrot boyu kadar"><small class="ip">En az elektrot boyu kadar</small></label>
+<label>Elektrot aralığı (m)<input id="ka" inputmode="decimal" title="En az elektrot boyu kadar"><small class="ip">Yönetmelik: en az kazık boyu, tercihen 2 katı</small></label>
 <label>Gömme derinliği (m)<input id="kd" inputmode="decimal"><small class="ip">Genelde 0,6 m</small></label>
 <label>Ölçülen direnç (Ω)<input id="Rm" inputmode="decimal" placeholder="ölçüm sonrası"><small class="ip">Ölçümden sonra yazın</small></label>
 <label>Topraklama iyileştirici (kg)<input id="iyi" inputmode="decimal" placeholder="0 = yok"><small class="ip">Kayalık zeminde; yoksa boş</small></label>
@@ -307,7 +307,7 @@ td.n,th.n{text-align:end;white-space:nowrap}
 <li><a href="https://aso.org.tr/uploads/attachments/%C5%9Eartname%20Taslak.pdf">TS EN IEC 62305 esaslı şartname taslağı (ASO)</a> — küre yarıçapı, ki/kc/km, l1, tip B, muayene periyotları.</li>
 <li>NF C 17-102 risk katsayıları ve Rp formülü: <a href="https://schirtec.at/strike_risk_assessment_program/index.php?lang=english">C1–C5 tabloları</a>, <a href="https://calc.tctprotection.com/calculate">Nc ve E eşikleri</a>.</li>
 <li>Tip A için l1 eğrisi (TS EN 62305-3 Şekil 3) sayısallaştırılmış yaklaşıktır: Sınıf I l1 = 0,03ρ − 10, Sınıf II l1 = 0,02ρ − 5 (ρ &gt; 500 Ωm), Sınıf III–IV 5 m.</li>
-<li>Topraklama direnci yaklaşık formüllerle (kazık ρ/L, şerit 2ρ/L, halka 2ρ/3D) hesaplanır; elektrotlar arası etkileşim ihmal edilir. Kesin değer ölçümle doğrulanmalıdır.</li>
+<li>Topraklama direnci Elektrik Tesislerinde Topraklamalar Yönetmeliği Ek-T formülleriyle hesaplanır: kazık ρ/(2πL)·ln(4L/d), aynı inişteki kazıkların karşılıklı etkisi ρ/(2π·aralık) ile eklenir; şerit 2ρ/L, halka 2ρ/(3D) yaklaşık formülleri kullanılır. Yönetmelik kazık aralığının en az bir kazık boyu (Ek-L), tercihen iki katı (Ek-T) olmasını ister. Kesin değer ölçümle doğrulanmalıdır.</li>
 <li>EMO yayınları aktif paratonerin TS EN 62305 kapsamında olmadığını vurgular; kamu işinde ÇŞB şartnamesi aktif paratonere izin verir. İdarenin istediği esası kontrol edin.</li>
 </ul></div></details>
 </section>
@@ -504,8 +504,8 @@ function calc(){
   if(Rh>10)r.msgs.push(['bad',`Hedef direnç ${f(Rh,1)} Ω; şartname en fazla 10 Ω ister.`]);
   if(tip==='A'){
     const el=$('elek').value;
-    if(el==='k'||el==='kz'){const Lk=nz('Lk',1.5),nk=Math.max(1,Math.round(nz('nk',1)));const R1=rho/Lk,Rd=R1/nk,Rt=Rd/nDown;
-      Object.assign(r,{el,Lk,nk,R1,Rd,Rt,lenOk:nk*Lk>=.5*l1,need:0.5*l1});
+    if(el==='k'||el==='kz'){const Lk=nz('Lk',1.5),nk=Math.max(1,Math.round(nz('nk',1)));const dE=(parseFloat(eCap)||20)/1000,R1=rho/(2*Math.PI*Lk)*Math.log(4*Lk/dE),Rm12=nk>1?rho/(2*Math.PI*Math.max(ka,.5)):0,Rd=(R1+(nk-1)*Rm12)/nk,Rt=Rd/nDown;
+      Object.assign(r,{el,Lk,nk,R1,Rm12,dE,Rd,Rt,lenOk:nk*Lk>=.5*l1,need:0.5*l1});
       r.mat.push([`Topraklama elektrodu Ø${eCap} mm ${eCap==='20'?'som bakır':'bakır kaplı çelik'}, ${f(Lk,1)} m`,nk*nDown,'ad'],['Elektrot başlığı / bağlantı klemensi',nk*nDown,'ad']);
       if(nk>1){r.mat.push([(el==='kz'?'Kazayağı':'Elektrotlar arası')+' bağlantı iletkeni 25×3 mm som bakır şerit',Math.ceil((nk-1)*ka*nDown+nDown),'m']);if(ka<Lk)r.msgs.push(['bad',`Elektrot aralığı ${f(ka,1)} m, elektrot boyundan (${f(Lk,1)} m) küçük; etkileşim artar, aralığı büyütün.`])}
     }else{const Ls=nz('Ls',10),R1=2*rho/Ls,Rd=R1,Rt=Rd/nDown;
@@ -523,7 +523,7 @@ function calc(){
   r.msgs.push([r.Rok?'ok':'bad',`Tahmini topraklama direnci ${f(r.Rt,2)} Ω ${r.Rok?'≤':'>'} hedef ${f(RL,1)} Ω${r.Rok?'':' — elektrot veya ilave kazayağı ekleyin'}.`]);
   if(isFinite(Rm))r.msgs.push([Rm<=RL?'ok':'bad',`Ölçülen topraklama direnci ${f(Rm,2)} Ω ${Rm<=RL?'≤':'>'} hedef ${f(RL,1)} Ω${Rm<=RL?'':' — ilave kazayağı eklenmeli'}.`]);
   if(iyi>0)r.mat.push(['Topraklama iyileştirici malzeme',Math.ceil(iyi),'kg']);
-  if(!r.Rok&&tip==='A'&&(r.el==='k'||r.el==='kz')){const need=Math.ceil(rho/(r.Lk*RL));r.msgs.push(['note',`${f(RL,0)} Ω için toplam yaklaşık ${need} kazık (${f(r.Lk,1)} m) gerekir; şu an ${r.nk*nDown}.`])}
+  if(!r.Rok&&tip==='A'&&(r.el==='k'||r.el==='kz')){let need=1;while(need<60&&(r.R1+(need-1)*(r.Rm12||rho/(2*Math.PI*Math.max(r.ka,.5))))/need/r.nDown>RL)need++;need*=r.nDown;r.msgs.push(['note',`${f(RL,0)} Ω için toplam yaklaşık ${need} kazık (${f(r.Lk,1)} m) gerekir; şu an ${r.nk*nDown}.`])}
   r.krose=krose;
   const boru=nz('boru',2),tkU=nz('tkU',250),say=$('say').value==='1';Object.assign(r,{boru,tkU,say});
   if(boru<2)r.msgs.push(['bad',`Koruyucu boru ${f(boru,2)} m; şartname iniş iletkeninin zeminden 2 m'ye kadar korunmasını ister.`]);
@@ -616,7 +616,7 @@ function render(){
   drawK();
   $('topT').innerHTML='<thead><tr><th>Büyüklük</th><th class="n">Değer</th><th>Açıklama</th></tr></thead><tbody>'+
     row('Düzenleme','Tip '+r.tip,r.method==='ese'?'aktif paratoner → Tip A':'')+row('l1',f(r.l1,1)+' m','TS EN 62305-3 Şekil 3 (yaklaşık), ρ = '+f(r.rho,0)+' Ωm')+
-    (r.tip==='A'?(r.el==='k'?row('Tek kazık',f(r.R1,1)+' Ω','ρ/L')+row('İniş başına',f(r.Rd,2)+' Ω',r.nk+' kazık paralel')+row('Düşey boy şartı',f(r.nk*r.Lk,1)+' / '+f(r.need,1)+' m',r.lenOk?'sağlanıyor':'yetersiz'):row('Şerit (iniş başına)',f(r.R1,1)+' Ω','2ρ/L')+row('Yatay boy şartı',f(r.Ls,1)+' / '+f(r.need,1)+' m',r.lenOk?'sağlanıyor':'yetersiz')):
+    (r.tip==='A'?(r.el==='k'||r.el==='kz'?row('Tek kazık',f(r.R1,1)+' Ω','ρ/(2πL)·ln(4L/d) · ETTY Ek-T')+row('İniş başına',f(r.Rd,2)+' Ω',r.nk+' kazık, aralık '+f(r.ka,1)+' m, karşılıklı etki dahil')+row('Düşey boy şartı',f(r.nk*r.Lk,1)+' / '+f(r.need,1)+' m',r.lenOk?'sağlanıyor':'yetersiz'):row('Şerit (iniş başına)',f(r.R1,1)+' Ω','2ρ/L')+row('Yatay boy şartı',f(r.Ls,1)+' / '+f(r.need,1)+' m',r.lenOk?'sağlanıyor':'yetersiz')):
       row('Halka alanı',f(r.A,0)+' m²','bina +1 m')+row('re',f(r.re,1)+' m','√(A/π) ≥ l1?')+row('Halka boyu',f(r.ring,0)+' m','')+row('Halka direnci',f(r.Rt,2)+' Ω','2ρ/(3D), D = 1,13√A'))+
     row('Toplam (tahmini)',f(r.Rt,2)+' Ω','hedef ≤ '+f(Math.min(10,r.Rh),1)+' Ω')+row('Ölçülen',isFinite(r.Rm)?f(r.Rm,2)+' Ω':'—','test klemensinden')+(r.tip==='A'&&r.el!=='s'?row('Elektrot aralığı / derinlik',f(r.ka,1)+' m / '+f(r.kd,1)+' m','aralık ≥ boy'):'')+'</tbody>';
   const FY=fiyatlar();
@@ -627,7 +627,7 @@ function render(){
   const mN={ese:'Aktif paratoner',far:'Faraday kafesi',fra:'Franklin çubukları'}[method];
   const sm={bina:`${r.isL?'L tipi ':''}${f(r.L,1)} × ${f(r.W,1)} × ${f(r.H,1)} m`,risk:(r.lvl===0?'Düzey I + ek önlem':'Düzey '+ROM[r.lvl])+(r.rY==='nfc'&&r.req?' · E '+f(r.E,2):''),yakalama:mN,inis:`${r.nDown} iniş · DKD ${f(r.dk.Isel,1)} kA`,toprak:`Tip ${r.tip} · ${f(r.Rt,1)} Ω`,malzeme:`${r.mat.length} kalem`,kure:r.k.kd?`p ${f(r.k.kp,2)} m · ${r.k.okEq?'ekipman korunuyor':'ekipman açıkta'}`:`R ${r.k.Rk} m`};
   for(const k in sm)$('sum-'+k).textContent=sm[k];
-  {const m0=r.msgs[0]||['note',''];$('yakOz').textContent=m0[1];$('yakOzK').className='durum-kutu '+(m0[0]==='ok'?'iyi':m0[0]==='bad'?'kotu':'');const okT=r.Rt<=nz('Rh',10);$('topOz').textContent=f(r.Rt,1)+' Ω · hedef '+f(nz('Rh',10),1)+' Ω'+(okT?' ✓':' — yetmiyor');$('topOzK').className='durum-kutu '+(okT?'iyi':'kotu');{const ff=(x)=>f(x,x<10?2:1);let t='';if(r.R1!=null&&(r.el==='k'||r.el==='kz'))t=`Nasıl bulundu: bir kazığın direnci ≈ ρ ÷ boy = ${f(r.rho??nz('rho',100),0)} ÷ ${f(r.Lk,1)} = ${ff(r.R1)} Ω. ${r.nk} kazık paralel bağlı: ${ff(r.R1)} ÷ ${r.nk} = ${ff(r.Rd)} Ω (bir iniş). ${r.nDown} iniş paralel: ${ff(r.Rd)} ÷ ${r.nDown} = ${ff(r.Rt)} Ω. Düşürmek için kazığı uzatın, kazık sayısını artırın veya ölçülmüş daha düşük ρ girin.`;else if(r.Ls!=null)t=`Nasıl bulundu: yatay şerit direnci ≈ 2ρ ÷ boy = 2 × ${f(nz('rho',100),0)} ÷ ${f(r.Ls,1)} = ${ff(r.R1)} Ω; ${r.nDown} iniş paralel: ${ff(r.Rt)} Ω.`;else if(r.Dr!=null)t=`Nasıl bulundu: bina çevresi halka elektrot, eşdeğer çap D = 1,13 × √alan = ${f(r.Dr,1)} m; R ≈ 2ρ ÷ (3D) = ${ff(r.Rt)} Ω.`;$('topAcik').textContent=t+' Yaklaşık formüldür; kesin değeri ölçümle doğrulayın.'}}
+  {const m0=r.msgs[0]||['note',''];$('yakOz').textContent=m0[1];$('yakOzK').className='durum-kutu '+(m0[0]==='ok'?'iyi':m0[0]==='bad'?'kotu':'');const okT=r.Rt<=nz('Rh',10);$('topOz').textContent=f(r.Rt,1)+' Ω · hedef '+f(nz('Rh',10),1)+' Ω'+(okT?' ✓':' — yetmiyor');$('topOzK').className='durum-kutu '+(okT?'iyi':'kotu');{const ff=(x)=>f(x,x<10?2:1);let t='';if(r.R1!=null&&(r.el==='k'||r.el==='kz'))t=`Nasıl bulundu (Topraklamalar Yönetmeliği Ek-T): bir kazık R = ρ/(2π·L)·ln(4L/d) = ${f(nz('rho',100),0)}/(2π·${f(r.Lk,1)})·ln(4·${f(r.Lk,1)}/${f(r.dE,3)}) = ${ff(r.R1)} Ω. `+(r.nk>1?`${r.nk} kazık ${f(r.ka,1)} m arayla birbirini etkiler (karşılıklı direnç ρ/(2π·aralık) = ${ff(r.Rm12)} Ω): (${ff(r.R1)} + ${r.nk-1}×${ff(r.Rm12)}) ÷ ${r.nk} = ${ff(r.Rd)} Ω. `:'')+`${r.nDown} iniş: ${ff(r.Rd)} ÷ ${r.nDown} = ${ff(r.Rt)} Ω. Düşürmek için kazığı uzatın, kazık sayısını artırın veya ölçülmüş daha düşük ρ girin.`;else if(r.Ls!=null)t=`Nasıl bulundu: yatay şerit direnci ≈ 2ρ ÷ boy = 2 × ${f(nz('rho',100),0)} ÷ ${f(r.Ls,1)} = ${ff(r.R1)} Ω; ${r.nDown} iniş paralel: ${ff(r.Rt)} Ω.`;else if(r.Dr!=null)t=`Nasıl bulundu: bina çevresi halka elektrot, eşdeğer çap D = 1,13 × √alan = ${f(r.Dr,1)} m; R ≈ 2ρ ÷ (3D) = ${ff(r.Rt)} Ω.`;$('topAcik').textContent=t+' Yaklaşık formüldür; kesin değeri ölçümle doğrulayın.'}}
   report();draw();save();
 }
 
