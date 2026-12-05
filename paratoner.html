@@ -202,9 +202,9 @@ td.n,th.n{text-align:end;white-space:nowrap}
 <section class="panel"><h3 class="bas">Yöntem</h3><div class="seg" role="group" aria-label="Yöntem">
 <button type="button" data-m="ese">Aktif paratoner</button><button type="button" data-m="far">Faraday kafesi</button><button type="button" data-m="fra">Franklin çubukları</button>
 </div>
-<div id="mEse"><div class="grid"><label>Katalogdan seç<select id="katSec"></select><small class="ip">Ayarlar’da kaydettiğiniz ürünlerden seçin</small></label>
-<label>Paratoner modeli<input id="model" placeholder="ör. piezoelektrik, marka/model"><small class="ip">Paratoner başlığının marka / modeli</small></label>
-<label>ΔT (µs) · üretici verisi<input id="dT" inputmode="decimal" title="Üretici test raporundaki erken akış süresi; 2011 sürümünde en fazla 60 µs dikkate alınır"><small class="ip">Üreticinin test raporundaki değer — genelde 15–60 µs</small></label>
+<div id="mEse"><div class="grid"><label id="katWrap" class="hid" style="grid-column:1/-1">Kayıtlı ürünlerim<select id="katSec"></select><small class="ip">Ayarlar’a eklediğiniz ürünler; seçince ΔT ve fiyat kendiliğinden dolar</small></label>
+
+<label>ΔT (µs) · üretici verisi<input id="dT" inputmode="decimal" title="Üretici test raporundaki erken akış süresi; 2011 sürümünde en fazla 60 µs dikkate alınır"><small class="ip">Paratonerin kataloğunda yazar (15, 25, 30, 45, 60…). Bilmiyorsanız 30 bırakın</small></label>
 <label>Uç yüksekliği çatı üstü (m)<input id="hm" inputmode="decimal"><small class="ip">Paratonerin çatıdan yüksekliği — genelde 5–6 m</small></label>
 <label>Direk konumu x (m)<input id="mx" inputmode="decimal"><small class="ip">Plana dokunarak da yerleştirebilirsiniz</small></label>
 <label>Direk konumu y (m)<input id="my" inputmode="decimal"><small class="ip">Plana dokunarak da yerleştirebilirsiniz</small></label></div></div>
@@ -217,7 +217,7 @@ td.n,th.n{text-align:end;white-space:nowrap}
 <h2 id="figT" class="gizli">Sonuç</h2>
 </section>
 <div class="durum-kutu" id="yakOzK"><b id="yakOz"></b></div>
-<details class="ayr"><summary><span>Ayrıntılı ayarlar · paratoner</span></summary><div class="ayr-ic"><div data-y="ese"><div class="grid"><label>Hesap esası<select id="eseEd"><option value="csb">ÇŞB şartnamesi (D: 20/45/60 m)</option><option value="n11">NF C 17-102:2011 (D: 20/30/45/60 m)</option></select><small class="ip">ÇŞB işlerinde “ÇŞB şartnamesi”</small></label>
+<details class="ayr"><summary><span>Ayrıntılı ayarlar · paratoner</span></summary><div class="ayr-ic"><div data-y="ese"><div class="grid"><label>Marka / model (isteğe bağlı)<input id="model" placeholder="boş bırakılabilir"><small class="ip">Yalnız raporda ve paftada yazı olarak görünür — ör. “X marka 60 µs”</small></label><label>Hesap esası<select id="eseEd"><option value="csb">ÇŞB şartnamesi (D: 20/45/60 m)</option><option value="n11">NF C 17-102:2011 (D: 20/30/45/60 m)</option></select><small class="ip">ÇŞB işlerinde “ÇŞB şartnamesi”</small></label>
 <label>Çatı yatay iletken boyu (m)<input id="Lh" inputmode="decimal" placeholder="boş = en yakın kenara mesafe"><small class="ip">Boş bırakın; en yakın kenara mesafe alınır</small></label>
 <label>Direk çapı<select id="dCap"><option value='2"'>2" (60,3 mm) · şartname</option><option value='2 1/2"'>2 1/2" (76,1 mm)</option><option value='3"'>3" (88,9 mm)</option></select><small class="ip">Şartname 2" öngörür</small></label>
 <label>İniş iletkeni<select id="iTip"><option value="2x50">2×50 mm² som bakır (ÇŞB)</option><option value="serit">Cu şerit 30×2 mm</option><option value="yuv">2×Ø8 mm Cu yuvarlak</option><option value="al">Al 95 mm²</option><option value="ozel">Özel iniş kablosu 50 mm²</option></select><small class="ip">ÇŞB: 2×50 mm² som bakır</small></label></div><div class="grid"><div style="grid-column:1/-1"><div class="mut" style="margin:4px 0 6px">Ek paratoner başlıkları (site veya büyük çatı). Konumlar aynı plan eksenindedir; h çatıdan uç yüksekliği.</div><div id="basList"></div><button class="btn" type="button" id="basEkle">+ Başlık ekle</button><input type="hidden" id="ekBas"></div></div></div><div data-y="far"><div class="grid"><label>Kafes kuralı<select id="farRule"><option value="max">İkisinden sıkı olanı (önerilen)</option><option value="csb">Yalnız ÇŞB şartnamesi</option><option value="iec">Yalnız TS EN 62305-3</option></select><small class="ip">Değiştirmeyin</small></label></div></div><div data-y="fra"><div class="grid"><label>Koruma açısı kaynağı<select id="angSrc"><option value="csb">ÇŞB Tablo-2 (ara değer)</option><option value="man">Elle gir</option></select><small class="ip">Değiştirmeyin</small></label>
@@ -772,7 +772,7 @@ function ayarCiz(){
   $('ayBlok').innerHTML=BLOKADI.map(k=>`<label>${k}<input data-ab="${k}" value="${esc(AY.blok[k]||'')}" placeholder="${k}"></label>`).join('');
   ilListe();
   $('ayKatT').innerHTML='<thead><tr><th>Model</th><th class="n">ΔT</th><th class="n">Fiyat ₺</th><th></th></tr></thead><tbody>'+(AY.katalog.length?AY.katalog.map((k,i)=>`<tr><td>${esc(k.m)}</td><td class="n">${f(k.t,0)} µs</td><td class="n">${k.f!=null?f(k.f,2):'—'}</td><td><button class="btn" type="button" data-ksil="${i}">Sil</button></td></tr>`).join(''):'<tr><td colspan="4" class="mut">Katalog boş. Kullandığınız modelleri ekleyin.</td></tr>')+'</tbody>';
-  $('katSec').innerHTML='<option value="">— seçiniz —</option>'+AY.katalog.map((k,i)=>`<option value="${i}">${esc(k.m)} · ${f(k.t,0)} µs</option>`).join('');
+  $('katWrap').classList.toggle('hid',!AY.katalog.length);$('katSec').innerHTML='<option value="">— ürün seçin —</option>'+AY.katalog.map((k,i)=>`<option value="${i}">${esc(k.m)} · ${f(k.t,0)} µs</option>`).join('');
   $('sum-ayar').textContent=Object.keys(AY.il).length+' il · '+AY.katalog.length+' ürün'}
 $('ayKat').addEventListener('change',e=>{const k=e.target.dataset.ak;if(!k)return;AY.katman[k]=e.target.value.trim();ayarYaz()});
 $('ayBlok').addEventListener('change',e=>{const k=e.target.dataset.ab;if(!k)return;AY.blok[k]=e.target.value.trim();ayarYaz()});
