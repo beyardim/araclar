@@ -1,8 +1,8 @@
 /* BEY Mühendislik Araçları — çevrimdışı çalışma.
    Sayfa internet varken her açılışta güncel hâliyle indirilir; internet yoksa son kaydedilen sürüm açılır. */
-var SURUM = 'bey-araclar-v6';
+var SURUM = 'bey-araclar-v7';
 var OCR = 'bey-ocr-v5';   /* okuma motoru dosyaları büyük ve değişmez: ayrı önbellekte, sürüm güncellemelerinde silinmez */
-var DOSYALAR = ['./', './index.html', './ek.js', './ek2.js', './ek3.js', './ek4.js', './ek5.js', './ek.css', './etiket.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-180.png'];
+var DOSYALAR = ['./', './index.html', './ek.js', './ek2.js', './ek3.js', './ek4.js', './ek5.js', './ek.css', './etiket.html', './paratoner.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-180.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(SURUM).then(function (c) { return c.addAll(DOSYALAR); }).then(function () { return self.skipWaiting(); }));
 });

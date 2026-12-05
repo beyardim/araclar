@@ -482,6 +482,7 @@
     { grup: 'proje', id: 'yukleme', ad: 'Yükleme Cetveli', ozet: 'Kurulu ve talep gücü, faz dağılımı, ana sigorta ve kolon kablosu.', etk: 'Mesken / ticarethane', ara: 'yükleme cetveli kurulu güç talep gücü eş zamanlılık faz dağılımı sigorta kolon kablo sedaş proje mesken ticarethane', ikon: '<path d="M4 4h16v16H4z"/><path d="M4 9h16M4 14h16M10 4v16"/>', fn: function () { yuklemeCetveli(); } },
     { grup: 'proje', id: 'zincir', ad: 'Gerilim Düşümü Zinciri', ozet: 'Bağlantı, kolon ve linye hatlarının toplam % gerilim düşümü.', etk: 'Toplam %e', ara: 'gerilim düşümü zincir toplam kolon linye bağlantı hattı', ikon: '<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h3M14 12h3"/>', fn: gerilimZinciri },
     { grup: 'proje', id: 'aydinlatma', ad: 'Aydınlatma Hesabı', ozet: 'Mahal ölçüsü ve hedef lüksten armatür sayısı ve yerleşimi.', etk: 'Lümen yöntemi', ara: 'aydınlatma hesabı lüks lux armatür sayısı lümen mahal', ikon: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>', fn: aydinlatma },
+    { grup: 'proje', id: 'paratoner', ad: 'Yıldırımdan Korunma', ozet: 'Risk, aktif paratoner, Faraday, Franklin, yuvarlanan küre, topraklama ve dalga bastırıcı; DXF ve teklif.', etk: 'ÇŞB · TS EN 62305', ara: 'paratoner yıldırım yıldırımdan korunma aktif paratoner faraday kafes franklin yuvarlanan küre risk topraklama dalga bastırıcı parafudr dkd', ikon: '<path d="M13 2L5 13h6l-2 9 9-12h-6z"/>', fn: function () { location.href = 'paratoner.html'; } },
     { grup: 'proje', id: 'teklif', ad: 'Teklif / Keşif Notu', ozet: 'Malzeme ve işçilik kalemleriyle KDV\'li teklif; PDF ve İş Takip özeti.', etk: 'PDF teklif', ara: 'teklif keşif fiyat kdv malzeme işçilik pdf müşteri iş takip', ikon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h3"/><path d="M12 9.5v1"/>', fn: function () { teklif(); } }
   ];
   function anaSayfa() {
@@ -510,6 +511,7 @@
     var alt = el('div', { class: 'ek-alt-cubuk' }, [temaDug, dug('Tüm raporları yedekle', tumYedek)]);
     var not = document.querySelector('main .not'); if (not) not.parentNode.insertBefore(alt, not); else if (main) main.appendChild(alt);
     temaUygula(); yedekUyari(); takvimRozet();
+    if (location.hash === '#teklif') { setTimeout(function () { teklif(oku('teklif-son', '')); history.replaceState(null, '', location.pathname); }, 300); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', anaSayfa); else anaSayfa();
   /* Rapor ekranından dönüşte uyarı ve rozetleri tazele */
