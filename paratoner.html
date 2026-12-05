@@ -5,276 +5,279 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yıldırımdan Korunma · BEY Araçlar</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#00205b"><link rel="apple-touch-icon" href="icons/apple-180.png"><script>try{var t=JSON.parse(localStorage.getItem("bey-ek-tema"))||"otomatik";if(t==="koyu")document.documentElement.dataset.theme="dark";else if(t==="acik")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <style>
-/* VOICE: sade mühendis föyü — az renk, bol boşluk
-   IDEA: tek sütun hesap föyü; üstte sonuç ve plan, altta açılır bölümler
-   PICTURE: ölçekli çatı planı, ince çizgi
-   COLOUR and TYPE: beyaz zemin, gri çizgiler, tek vurgu mavisi; sistem fontu (Segoe UI)
-   LAYOUT: 820 px tek sütun, her bölüm açılıp kapanır */
-:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#111417);--panel:light-dark(#fff,#191d22);--ink:light-dark(#1b1f24,#e6e8eb);--mut:light-dark(#6b7280,#9aa1ab);--line:light-dark(#e5e7eb,#2a3038);--band:light-dark(#1f5fbf,#5b9bf0);--acc:light-dark(#1f5fbf,#6ea8f5);--ok:light-dark(#1a7f45,#4cc283);--bad:light-dark(#c0362c,#f07a70);--soft:light-dark(#f3f4f6,#14181c)}
+/* PROJE OTOMASYON portal stili: lacivert bant, üste binen kabuk kart, solda gri adım menüsü, yeşil hap düğmeler. Renk yalnız anlam taşır. */
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(lib/fonts/inter-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(lib/fonts/inter-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{color-scheme:light dark;--bg:light-dark(#eef1f6,#0d131d);--panel:light-dark(#fff,#151d2a);--ink:light-dark(#1b2333,#e6e9ef);--mut:light-dark(#667085,#9aa4b4);--line:light-dark(#e3e6ec,#263044);--acc:light-dark(#1747a6,#8fb0f0);--ok:light-dark(#1f8a3c,#4cc283);--bad:light-dark(#c0362c,#f07a70);--warn:light-dark(#c26a00,#f2a64a);--soft:light-dark(#f6f7f9,#121a28);
+--band:#00205b;--band-2:light-dark(#0b3a8f,#1c3a78);--yesil:light-dark(#28a745,#2f9e55);--yesil-2:light-dark(#218838,#278a49);--menu-bg:light-dark(#f6f7f9,#121a28);--menu-hov:light-dark(#eceef2,#1b2537);--menu-akt:light-dark(#e2ebfb,#1f2d48);--menu-akt-ink:light-dark(#1747a6,#9bb6f0);--menu-ik:light-dark(#3b4a6b,#9fb0cc);--menu-ink:light-dark(#2c3446,#dfe5ee);--cizgi:light-dark(#f2f3f5,#19222f);--th-ink:light-dark(#3a4152,#b3bdcc);--kart-r:14px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
-h1,h2,h3{font-weight:600;line-height:1.2;margin:0}
-h2{font-size:18px}h3{font-size:15px;margin:14px 0 6px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:"cv11","ss01";overflow-x:clip}
+h1,h2,h3,h4{font-weight:700;line-height:1.25;margin:0}
 .mut{color:var(--mut);font-size:14px}
 a{color:var(--acc)}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.gizli{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hid{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* bant */
+.hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(120% 140% at 15% 0%,var(--band-2) 0%,var(--band) 55%,#001640 100%);padding:18px 20px 92px}
+.hero-sus{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero-in{position:relative;max-width:1240px;margin:auto}
+.bar-in{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{color:#fff;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:-.4px}.brand span{font-weight:500;font-size:13px;opacity:.75;letter-spacing:.08em}
+.geri{color:#fff;text-decoration:none;font-size:14px;opacity:.85}.geri:hover{opacity:1;text-decoration:underline}
+.proj{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px auto 0;max-width:760px}
+.proj select{flex:1 1 260px;max-width:360px;border-radius:999px;background:#fff;color:#1b2333;border:0;min-height:40px;padding:8px 16px;font-weight:600}
+.btn.hb{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.32);color:#fff;border-radius:999px}
+.btn.hb:hover{background:rgba(255,255,255,.2)}
+.hero-baslik{text-align:center;font-weight:700;font-size:clamp(24px,3.4vw,40px);letter-spacing:-.5px;margin-top:22px}
+.hero-alt{text-align:center;margin:6px 0 0;opacity:.78;font-size:14px}
+/* kabuk */
+.shell{position:relative;max-width:1240px;margin:-70px auto 40px;background:var(--panel);border-radius:var(--kart-r);box-shadow:0 10px 40px rgba(0,20,60,.14);display:grid;grid-template-columns:272px 1fr;overflow:hidden}
+.adimlar{background:var(--menu-bg);padding:22px 14px 22px 0;display:grid;align-content:start;gap:4px;border-inline-end:1px solid var(--line)}
+.adimlar button{display:flex;gap:12px;align-items:center;text-align:start;font:500 15px "Inter",inherit;color:var(--menu-ink);background:none;border:0;border-left:3px solid transparent;border-radius:0 999px 999px 0;padding:14px 18px 14px 20px;cursor:pointer}
+.adimlar button svg{width:20px;height:20px;flex:none;color:var(--menu-ik)}
+.adimlar button span{display:grid}.adimlar button b{font-weight:inherit}
+.adimlar button small{font-size:12px;color:var(--mut);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adimlar button:hover{background:var(--menu-hov)}
+.adimlar button[aria-current=step]{background:var(--menu-akt);color:var(--menu-akt-ink);border-left-color:var(--menu-akt-ink);font-weight:600}
+.adimlar button[aria-current=step] svg{color:var(--menu-akt-ink)}
+.adimlar button:nth-child(5){margin-top:14px;position:relative}
+.adimlar button:nth-child(5)::before{content:"";position:absolute;top:-9px;left:20px;right:0;border-top:1px solid var(--line)}
+.icerik{padding:30px 32px 48px;display:grid;gap:18px;align-content:start}
+.adim{display:grid;gap:18px}.adim[hidden]{display:none}
+.adim-bas{font-size:24px;letter-spacing:-.3px}
+.adim-acik{margin:-10px 0 0;color:var(--mut)}
+.panel{border:1px solid var(--line);border-radius:var(--kart-r);overflow:hidden;background:var(--panel)}
+.panel>.bas,.panel>summary.bas{display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(90deg,var(--band),var(--band-2));color:#fff;padding:18px 24px;font:700 18px "Inter",inherit;margin:0}
+.panel>summary.bas{list-style:none;cursor:default}.panel>summary.bas::-webkit-details-marker{display:none}
+.panel{padding-bottom:22px}.panel>:not(.bas){margin-inline:24px}
+.panel>.bas+*{margin-top:20px}
+.acik-panel>*:not(summary){margin-inline:24px}
+.acik-panel>summary+*{margin-top:18px}
+.durum-kutu{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--menu-akt);color:var(--menu-akt-ink);border-radius:12px;padding:14px 20px}
+.durum-kutu b{font-size:17px}.durum-kutu.iyi{background:light-dark(#e6f4ea,#173222);color:var(--ok)}.durum-kutu.kotu{background:light-dark(#fdecea,#3a1b1b);color:var(--bad)}.durum-kutu.iyi b,.durum-kutu.kotu b{font-size:15px;font-weight:600}
+/* ayrıntılı ayarlar */
+.ayr{border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.ayr>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px 18px;font-weight:600;color:var(--th-ink)}
+.ayr>summary::-webkit-details-marker{display:none}
+.ayr>summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;flex:none}
+.ayr[open]>summary::before{transform:rotate(45deg)}
+.ayr>summary small{margin-inline-start:auto;font-weight:400;color:var(--mut);font-size:13px;text-align:end}
+.ayr-ic{padding:4px 18px 20px;border-top:1px solid var(--cizgi)}
+h4.alt{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:600;margin:20px 0 10px}
+.ayr-ic>h4.alt:first-child{margin-top:14px}
+h3{font-size:15px;margin:16px 0 8px}
+/* form */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px 18px}
+.grid+.grid{margin-top:16px}
+label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--th-ink);align-content:start}
+small.ip{display:block;font-size:12px;font-weight:400;color:var(--mut);line-height:1.35}
+input,select,textarea{font:15px "Inter",inherit;color:var(--ink);background:var(--panel);border:1px solid light-dark(#d5d9e1,#33405a);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:auto}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.wen{display:grid;gap:5px;align-content:end}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--soft);border-radius:999px;padding:5px;margin-bottom:18px}
+.seg button{font:600 14px "Inter",inherit;min-height:42px;padding:6px 12px;border:0;border-radius:999px;background:none;color:var(--th-ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff;box-shadow:0 2px 8px rgba(0,32,91,.25)}
+.btn{font:600 14px "Inter",inherit;min-height:42px;padding:8px 20px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.pri,.btn.p{background:var(--yesil);border-color:var(--yesil);color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(40,167,69,.28)}
+.btn.pri:hover,.btn.p:hover{background:var(--yesil-2)}
+.btn.ikincil{border:1.5px solid var(--menu-akt-ink);color:var(--menu-akt-ink);background:none}
+.btn.ikincil:hover{background:var(--menu-akt)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.adim-alt{display:flex;justify-content:space-between;gap:10px;margin-top:4px}
+.adim-alt .btn{min-height:48px;padding-inline:26px;font-size:15px}
+/* plan ve sonuç */
+.fig{position:relative;height:340px;border:1px solid var(--line);border-radius:10px;cursor:crosshair;background:var(--panel)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--soft);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:22px;font-weight:700;white-space:nowrap;letter-spacing:-.3px}
+.kpi span{font-size:12px;color:var(--mut)}
+.msgs{display:grid;gap:6px;margin-top:16px;font-size:14px}
+.ok,.bad,.note{padding-inline-start:18px;position:relative}
+.ok::before,.bad::before,.note::before{content:"";position:absolute;left:2px;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.bad::before{background:var(--bad)}.note::before{background:var(--mut)}
+.ciktilar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cikti{display:flex;gap:16px;border:1px solid var(--line);border-radius:var(--kart-r);padding:22px;background:var(--panel);box-shadow:0 2px 10px rgba(0,20,60,.05)}
+.cikti-ik{flex:none;width:52px;height:52px;border-radius:14px;background:var(--menu-akt);color:var(--menu-akt-ink);display:grid;place-items:center}
+.cikti-ik svg{width:26px;height:26px}
+.cikti-m{display:grid;gap:4px;align-content:start;flex:1}
+.cikti-m>b{font-size:17px}.cikti-m>small{color:var(--mut);font-size:13px}
+.cikti-d{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:end}
+.cikti-d label{flex:1 1 100%;font-size:12px;margin-top:4px}
+.cikti-d label select{min-height:40px;padding:6px 10px}
+/* tablolar */
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-weight:600;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em;background:var(--panel)}
+th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even){background:var(--cizgi)}
+td.n,th.n{text-align:end;white-space:nowrap}
+#rapor .doc{font-size:15px}#rapor .doc h3{border-bottom:1px solid var(--line);padding-bottom:4px}
+#jsonBox{width:100%;font:13px monospace;background:var(--soft);margin-top:8px}
+@media(max-width:900px){.shell{grid-template-columns:1fr;margin-inline:12px}.adimlar{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:6px;border:0;border-bottom:1px solid var(--line)}.adimlar button{border-radius:12px;border-left:0;padding:10px 12px;font-size:14px}.adimlar button[aria-current=step]{border-left:0}.adimlar button:nth-child(5){margin-top:0}.adimlar button:nth-child(5)::before{display:none}.icerik{padding:22px 16px 36px}.ciktilar{grid-template-columns:1fr}}
+@media(max-width:600px){.hero{padding:14px 14px 84px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}td.n{white-space:normal;text-align:start}.panel>:not(.bas),.acik-panel>*:not(summary){margin-inline:14px}.panel>.bas,.panel>summary.bas{padding:14px 16px;font-size:16px}.cikti{padding:16px;gap:12px}.cikti-ik{width:42px;height:42px}.adimlar button small{display:none}.adim-alt .btn{padding-inline:16px;font-size:14px}.fig{height:280px}.proj select{max-width:none}}
+@media print{.hero,.adimlar,.adim:not(#sonuc),#sonuc>:not(.ayr#rapor),#rapor .row,#rapor>summary{display:none!important}#sonuc,#rapor{display:block!important}.shell{display:block;box-shadow:none;margin:0}.icerik{padding:0}body{background:#fff;color:#000}.ayr{border:0}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-
-<style>
-.top{max-width:820px;margin:auto;padding:22px 16px 6px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-.top h1{font-size:24px}.brand{font-weight:800;font-size:20px;letter-spacing:-.5px}
-</style>
-<header class="top"><div><a href="./" style="font-size:14px;text-decoration:none">← Araçlar</a><h1 style="margin-top:6px">Yıldırımdan korunma hesabı</h1><p class="mut" style="margin:4px 0 0">ÇŞB şartnamesi Bölüm 7 · TS EN 62305 · NF C 17-102</p></div><div class="brand">bey <span class="mut" style="font-weight:400;font-size:13px">PROJE</span></div></header>
-
-<style>
-.wrap{max-width:820px;margin:auto;padding:10px 16px 40px;display:grid;gap:12px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
-details.card>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px}
-details.card>summary::-webkit-details-marker{display:none}
-details.card>summary::after{content:"+";color:var(--mut);font-size:20px;line-height:1}
-details.card[open]>summary::after{content:"−"}
-details.card[open]>summary{margin-bottom:12px}
-summary .sum{margin-inline-start:auto;color:var(--mut);font-size:14px;text-align:end}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 12px}
-label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
-input,select{font:15px inherit;font-family:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:42px;width:100%}
-input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}
-.seg button{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border:0;border-inline-end:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-.seg button:last-child{border:0}
-.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
-.btn{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
-.fig{position:relative;height:280px;border:1px solid var(--line);border-radius:8px;cursor:crosshair}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
-@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kpi b{display:block;font-size:22px;font-weight:600;white-space:nowrap}
-.kpi span{font-size:12px;color:var(--mut)}
-.msgs{display:grid;gap:4px;margin-top:12px;font-size:14px}
-.ok,.bad,.note{padding-inline-start:16px;position:relative}
-.ok::before,.bad::before,.note::before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--ok)}
-.bad::before{background:var(--bad)}.note::before{background:var(--mut)}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th{font-weight:600;color:var(--mut);font-size:13px}
-th,td{text-align:start;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-td.n,th.n{text-align:end;white-space:nowrap}
-.hid{display:none}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-@media(max-width:600px){td.n{white-space:normal;text-align:start}}
-</style>
-<main class="wrap">
-<div class="side" aria-label="Sonuç">
-<div class="card">
-<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap"><h2 id="figT">Sonuç</h2><span class="mut" id="figHint">Plana dokunarak direk yerini taşıyın</span></div>
-<div class="fig" id="fig" style="margin-top:10px"><svg id="svg" role="img" aria-label="Ölçekli çatı planı"></svg></div>
-<div class="kpis" id="kpis"></div>
-<div class="msgs" id="msgs"></div>
+<header class="hero">
+<svg class="hero-sus" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2"><path d="M0 170 C200 130 400 130 600 165 S1000 205 1200 160"/><path d="M0 190 C220 150 420 150 620 185 S1020 225 1200 180"/><path d="M120 260V90M90 110h60M95 130h50M1060 260V80M1030 100h60M1035 120h50"/><path d="M560 260V120M535 140h50"/></g></svg>
+<div class="hero-in">
+<div class="bar-in"><a class="brand" href="./">bey <span>PROJE</span></a><a class="geri" href="./">← Araçlar</a></div>
+<div class="proj"><label class="gizli" for="prjSel">Kayıtlı projeler</label><select id="prjSel" aria-label="Kayıtlı projeler"></select><button class="btn hb" type="button" id="prjYeni">+ Yeni proje</button><button class="btn hb" type="button" id="prjKopya">Kopyala</button><button class="btn hb" type="button" id="prjSil">Sil</button></div>
+<h1 class="hero-baslik">Yıldırımdan Korunma Hesabı</h1>
+<p class="hero-alt">ÇŞB Elektrik Tesisatı Genel Teknik Şartnamesi Bölüm 7 · TS EN 62305 · NF C 17-102</p>
 </div>
-</div>
+</header>
+<div class="shell">
+<nav class="adimlar" aria-label="Adımlar">
+<button type="button" data-adim="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg><span><b>1 · Bina</b><small id="sum-bina"></small></span></button>
+<button type="button" data-adim="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L5 13h6l-2 9 9-12h-6z"/></svg><span><b>2 · Paratoner</b><small id="sum-yakalama"></small></span></button>
+<button type="button" data-adim="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9M5 12h14M7.5 15.5h9M10 19h4"/></svg><span><b>3 · Topraklama</b><small id="sum-toprak"></small></span></button>
+<button type="button" data-adim="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg><span><b>4 · Sonuç ve çıktılar</b><small id="sum-sonuc">Pafta, rapor, teklif</small></span></button>
+<button type="button" data-adim="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2 2 4-4"/></svg><span><b>Yıllık muayene</b><small id="sum-muayene"></small></span></button>
+<button type="button" data-adim="6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span><b>Ayarlar</b><small id="sum-ayar"></small></span></button>
+</nav>
+<main class="icerik">
 
-<div style="display:grid;gap:20px">
-<details class="card" id="bina" open><summary><h2>1 · Proje ve bina</h2><span class="sum" id="sum-bina"></span></summary>
-
-<div class="row" style="margin:0 0 12px;align-items:end">
-<label style="flex:1 1 220px">Kayıtlı projeler<select id="prjSel"></select></label>
-<button class="btn" type="button" id="prjYeni">Yeni proje</button><button class="btn" type="button" id="prjKopya">Kopyala</button><button class="btn" type="button" id="prjSil">Sil</button>
-</div>
-<div class="grid">
-<label style="grid-column:1/-1">Proje adı<input id="pAd"></label>
-<label>İl (orajlı gün)<select id="il"><option value="">Seçiniz</option><option value="Adana">Adana (40)</option><option value="Adıyaman">Adıyaman (30)</option><option value="Afyonkarahisar">Afyonkarahisar (30)</option><option value="Ağrı">Ağrı (30)</option><option value="Aksaray">Aksaray (20)</option><option value="Amasya">Amasya (30)</option><option value="Ankara">Ankara (30)</option><option value="Antalya">Antalya (50)</option><option value="Ardahan">Ardahan (30)</option><option value="Artvin">Artvin (30)</option><option value="Aydın">Aydın (30)</option><option value="Balıkesir">Balıkesir (20)</option><option value="Bartın">Bartın (20)</option><option value="Batman">Batman (20)</option><option value="Bayburt">Bayburt (20)</option><option value="Bilecik">Bilecik (30)</option><option value="Bingöl">Bingöl (30)</option><option value="Bitlis">Bitlis (20)</option><option value="Bolu">Bolu (30)</option><option value="Burdur">Burdur (40)</option><option value="Bursa">Bursa (20)</option><option value="Çanakkale">Çanakkale (30)</option><option value="Çankırı">Çankırı (30)</option><option value="Çorum">Çorum (30)</option><option value="Denizli">Denizli (30)</option><option value="Diyarbakır">Diyarbakır (20)</option><option value="Düzce">Düzce (20)</option><option value="Edirne">Edirne (30)</option><option value="Elazığ">Elazığ (30)</option><option value="Erzincan">Erzincan (30)</option><option value="Erzurum">Erzurum (30)</option><option value="Eskişehir">Eskişehir (30)</option><option value="Gaziantep">Gaziantep (20)</option><option value="Giresun">Giresun (30)</option><option value="Gümüşhane">Gümüşhane (30)</option><option value="Hakkari">Hakkari (20)</option><option value="Hatay">Hatay (30)</option><option value="Iğdır">Iğdır (30)</option><option value="Isparta">Isparta (30)</option><option value="İstanbul">İstanbul (20)</option><option value="İzmir">İzmir (30)</option><option value="Kahramanmaraş">Kahramanmaraş (20)</option><option value="Karabük">Karabük (30)</option><option value="Karaman">Karaman (20)</option><option value="Kars">Kars (40)</option><option value="Kastamonu">Kastamonu (30)</option><option value="Kayseri">Kayseri (30)</option><option value="Kırıkkale">Kırıkkale (30)</option><option value="Kırklareli">Kırklareli (30)</option><option value="Kırşehir">Kırşehir (20)</option><option value="Kilis">Kilis (20)</option><option value="Kocaeli">Kocaeli (20)</option><option value="Konya">Konya (20)</option><option value="Kütahya">Kütahya (20)</option><option value="Malatya">Malatya (20)</option><option value="Manisa">Manisa (30)</option><option value="Mardin">Mardin (10)</option><option value="Mersin">Mersin (40)</option><option value="Muğla">Muğla (40)</option><option value="Muş">Muş (30)</option><option value="Nevşehir">Nevşehir (20)</option><option value="Niğde">Niğde (20)</option><option value="Ordu">Ordu (30)</option><option value="Osmaniye">Osmaniye (30)</option><option value="Rize">Rize (20)</option><option value="Sakarya">Sakarya (20)</option><option value="Samsun">Samsun (30)</option><option value="Siirt">Siirt (30)</option><option value="Sinop">Sinop (20)</option><option value="Sivas">Sivas (30)</option><option value="Şanlıurfa">Şanlıurfa (20)</option><option value="Şırnak">Şırnak (20)</option><option value="Tekirdağ">Tekirdağ (30)</option><option value="Tokat">Tokat (30)</option><option value="Trabzon">Trabzon (30)</option><option value="Tunceli">Tunceli (30)</option><option value="Uşak">Uşak (20)</option><option value="Van">Van (20)</option><option value="Yalova">Yalova (20)</option><option value="Yozgat">Yozgat (20)</option><option value="Zonguldak">Zonguldak (30)</option></select></label>
-<label>Yapı türü<select id="pre"><option value="">Elle (katsayıları ben seçerim)</option><option value="konut">Konut</option><option value="ofis">Ticarethane / ofis</option><option value="sanayi">Sanayi / fabrika</option><option value="depo">Depo (yanıcı malzeme)</option><option value="kamu">Okul / hastane / otel</option><option value="avm">AVM / ibadet / eğlence yeri</option><option value="akaryakit">Akaryakıt / patlayıcı</option></select></label>
-<label style="grid-column:1/-1">Adres / ada-parsel<input id="pAdres"></label>
-<label>Hazırlayan<input id="pHaz"></label>
-<label>Tarih<input id="pTar" type="date"></label>
-<label>Pafta no<input id="pNo"></label>
-<label>Mal sahibi<input id="pMal"></label>
-<label>Ada / parsel<input id="pAda"></label>
-<label>Çatı biçimi<select id="shp"><option value="d">Dikdörtgen</option><option value="L">L tipi (köşesi kesik)</option></select></label>
-<label>Bina uzunluğu L (m)<input id="L" inputmode="decimal"></label>
-<label>Bina genişliği W (m)<input id="W" inputmode="decimal"></label>
-<label>Bina yüksekliği H (m)<input id="H" inputmode="decimal"></label>
-<label class="Lf">Kesik köşe boyu a (m)<input id="na" inputmode="decimal" title="Sağ üst köşeden x yönünde kesilen boy"></label>
-<label class="Lf">Kesik köşe eni b (m)<input id="nb" inputmode="decimal" title="Sağ üst köşeden y yönünde kesilen en"></label>
-<label>Ana çatı kotu (m)<input id="z0" inputmode="decimal" title="Ek çatı bölümleriyle aynı referansa göre"></label>
-<label>Çatıdaki en yüksek obje (m)<input id="ho" inputmode="decimal" title="Asansör kulesi, baca, klima vb. — çatı üstü yüksekliği"></label>
-</div>
-<h3>Çatı bölümleri ve vaziyet planı</h3>
-<p class="mut" style="margin:0 0 8px">Farklı kotlu bloklar veya çatılar için bölüm ekleyin ya da AutoCAD vaziyet planınızdan (DXF) bina dış hatlarını alın. Aktif paratoner kapsaması her bölümün kendi kotuna göre kontrol edilir.</p>
-<div id="parList"></div>
+<section class="adim" data-adim="1" id="bina">
+<h2 class="adim-bas">Bina bilgileri</h2>
+<p class="adim-acik">İli, yapı türünü ve binanın ölçülerini girin. Koruma düzeyi kendiliğinden hesaplanır.</p>
+<section class="panel"><h3 class="bas">Bina</h3><div class="grid"><label style="grid-column:1/-1">Proje adı<input id="pAd"><small class="ip">Projeye vereceğiniz ad — ör. Yılmaz Apartmanı</small></label></div><div class="grid"><label>İl (orajlı gün)<select id="il"><option value="">Seçiniz</option><option value="Adana">Adana (40)</option><option value="Adıyaman">Adıyaman (30)</option><option value="Afyonkarahisar">Afyonkarahisar (30)</option><option value="Ağrı">Ağrı (30)</option><option value="Aksaray">Aksaray (20)</option><option value="Amasya">Amasya (30)</option><option value="Ankara">Ankara (30)</option><option value="Antalya">Antalya (50)</option><option value="Ardahan">Ardahan (30)</option><option value="Artvin">Artvin (30)</option><option value="Aydın">Aydın (30)</option><option value="Balıkesir">Balıkesir (20)</option><option value="Bartın">Bartın (20)</option><option value="Batman">Batman (20)</option><option value="Bayburt">Bayburt (20)</option><option value="Bilecik">Bilecik (30)</option><option value="Bingöl">Bingöl (30)</option><option value="Bitlis">Bitlis (20)</option><option value="Bolu">Bolu (30)</option><option value="Burdur">Burdur (40)</option><option value="Bursa">Bursa (20)</option><option value="Çanakkale">Çanakkale (30)</option><option value="Çankırı">Çankırı (30)</option><option value="Çorum">Çorum (30)</option><option value="Denizli">Denizli (30)</option><option value="Diyarbakır">Diyarbakır (20)</option><option value="Düzce">Düzce (20)</option><option value="Edirne">Edirne (30)</option><option value="Elazığ">Elazığ (30)</option><option value="Erzincan">Erzincan (30)</option><option value="Erzurum">Erzurum (30)</option><option value="Eskişehir">Eskişehir (30)</option><option value="Gaziantep">Gaziantep (20)</option><option value="Giresun">Giresun (30)</option><option value="Gümüşhane">Gümüşhane (30)</option><option value="Hakkari">Hakkari (20)</option><option value="Hatay">Hatay (30)</option><option value="Iğdır">Iğdır (30)</option><option value="Isparta">Isparta (30)</option><option value="İstanbul">İstanbul (20)</option><option value="İzmir">İzmir (30)</option><option value="Kahramanmaraş">Kahramanmaraş (20)</option><option value="Karabük">Karabük (30)</option><option value="Karaman">Karaman (20)</option><option value="Kars">Kars (40)</option><option value="Kastamonu">Kastamonu (30)</option><option value="Kayseri">Kayseri (30)</option><option value="Kırıkkale">Kırıkkale (30)</option><option value="Kırklareli">Kırklareli (30)</option><option value="Kırşehir">Kırşehir (20)</option><option value="Kilis">Kilis (20)</option><option value="Kocaeli">Kocaeli (20)</option><option value="Konya">Konya (20)</option><option value="Kütahya">Kütahya (20)</option><option value="Malatya">Malatya (20)</option><option value="Manisa">Manisa (30)</option><option value="Mardin">Mardin (10)</option><option value="Mersin">Mersin (40)</option><option value="Muğla">Muğla (40)</option><option value="Muş">Muş (30)</option><option value="Nevşehir">Nevşehir (20)</option><option value="Niğde">Niğde (20)</option><option value="Ordu">Ordu (30)</option><option value="Osmaniye">Osmaniye (30)</option><option value="Rize">Rize (20)</option><option value="Sakarya">Sakarya (20)</option><option value="Samsun">Samsun (30)</option><option value="Siirt">Siirt (30)</option><option value="Sinop">Sinop (20)</option><option value="Sivas">Sivas (30)</option><option value="Şanlıurfa">Şanlıurfa (20)</option><option value="Şırnak">Şırnak (20)</option><option value="Tekirdağ">Tekirdağ (30)</option><option value="Tokat">Tokat (30)</option><option value="Trabzon">Trabzon (30)</option><option value="Tunceli">Tunceli (30)</option><option value="Uşak">Uşak (20)</option><option value="Van">Van (20)</option><option value="Yalova">Yalova (20)</option><option value="Yozgat">Yozgat (20)</option><option value="Zonguldak">Zonguldak (30)</option></select><small class="ip">Seçince yıllık orajlı gün sayısı kendiliğinden gelir</small></label>
+<label>Yapı türü<select id="pre"><option value="">Elle (katsayıları ben seçerim)</option><option value="konut">Konut</option><option value="ofis">Ticarethane / ofis</option><option value="sanayi">Sanayi / fabrika</option><option value="depo">Depo (yanıcı malzeme)</option><option value="kamu">Okul / hastane / otel</option><option value="avm">AVM / ibadet / eğlence yeri</option><option value="akaryakit">Akaryakıt / patlayıcı</option></select><small class="ip">Seçince risk katsayıları kendiliğinden dolar</small></label></div><div class="grid"><label>Bina uzunluğu L (m)<input id="L" inputmode="decimal"><small class="ip">Binanın uzun kenarı</small></label>
+<label>Bina genişliği W (m)<input id="W" inputmode="decimal"><small class="ip">Binanın kısa kenarı</small></label>
+<label>Bina yüksekliği H (m)<input id="H" inputmode="decimal"><small class="ip">Zeminden çatıya yükseklik</small></label>
+<label>Çatıdaki en yüksek obje (m)<input id="ho" inputmode="decimal" title="Asansör kulesi, baca, klima vb. — çatı üstü yüksekliği"><small class="ip">Asansör kulesi, baca vb. çatıdan yüksekliği — yoksa 0</small></label></div></section>
+<div class="durum-kutu"><span>Koruma düzeyi</span><b id="sum-risk"></b></div>
+<details class="ayr"><summary><span>Ayrıntılı ayarlar · proje bilgileri, çatı biçimi, vaziyet planı</span></summary><div class="ayr-ic"><h4 class="alt">Proje bilgileri</h4><div class="grid"><label style="grid-column:1/-1">Adres / ada-parsel<input id="pAdres"><small class="ip">İl, ilçe, mahalle, sokak</small></label>
+<label>Hazırlayan<input id="pHaz"><small class="ip">Raporlarda ve pafta antetinde görünür</small></label>
+<label>Tarih<input id="pTar" type="date"><small class="ip">Raporlarda görünür</small></label>
+<label>Pafta no<input id="pNo"><small class="ip">Pafta antetindeki numara — ör. P-01</small></label>
+<label>Mal sahibi<input id="pMal"><small class="ip">Yapının sahibi</small></label>
+<label>Ada / parsel<input id="pAda"><small class="ip">ör. 1170/51</small></label></div><h4 class="alt">Çatı biçimi ve kot</h4><div class="grid"><label>Çatı biçimi<select id="shp"><option value="d">Dikdörtgen</option><option value="L">L tipi (köşesi kesik)</option></select><small class="ip">Çoğu bina dikdörtgendir</small></label>
+<label class="Lf">Kesik köşe boyu a (m)<input id="na" inputmode="decimal" title="Sağ üst köşeden x yönünde kesilen boy"><small class="ip">Kesik köşenin uzun kenar yönündeki boyu</small></label>
+<label class="Lf">Kesik köşe eni b (m)<input id="nb" inputmode="decimal" title="Sağ üst köşeden y yönünde kesilen en"><small class="ip">Kesik köşenin kısa kenar yönündeki boyu</small></label>
+<label>Ana çatı kotu (m)<input id="z0" inputmode="decimal" title="Ek çatı bölümleriyle aynı referansa göre"><small class="ip">Bloklar arasında kot farkı yoksa 0 bırakın</small></label></div><h4 class="alt">Çatı bölümleri ve vaziyet planı</h4><p class="mut" style="margin:0 0 8px">Farklı kotlu bloklar için bölüm ekleyin ya da AutoCAD vaziyet planınızdan (DXF) bina dış hatlarını alın.</p><div id="parList"></div>
 <div class="row"><button class="btn" type="button" id="parEkle">+ Dikdörtgen bölüm</button><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Vaziyet DXF'i seç<input type="file" id="vzDosya" accept=".dxf" style="display:none"></label><button class="btn" type="button" id="anaGeri">Ana çatıyı kullan</button></div>
 <div id="vzKutu" class="hid" style="margin-top:8px"><div class="grid"><label>Bina katmanı<select id="vzKat" multiple size="5" style="min-height:110px"></select></label><label>Çizim birimi<select id="vzBir"><option value="1">metre</option><option value="0.01">santimetre</option><option value="0.001">milimetre</option></select></label><label>En küçük alan (m²)<input id="vzMin" inputmode="decimal" value="20"></label></div><div class="row"><button class="btn p" type="button" id="vzAl">Binaları içe al</button></div></div>
 <p class="mut" id="vzDurum"></p>
-<input type="hidden" id="parca"><input type="hidden" id="anaYok"><input type="hidden" id="vzOff">
-<p class="mut" id="ornek">İl ve yapı türünü seçip ölçüleri girmeniz çoğu iş için yeterli; katsayılar 2. bölümde değiştirilebilir. Orajlı gün sayısı MGM 1970–2003 haritasındaki bandın üst değeridir. Projeler bu cihazda saklanır.</p>
-</details>
+<input type="hidden" id="parca"><input type="hidden" id="anaYok"><input type="hidden" id="vzOff"></div></details>
+<details class="ayr" id="risk"><summary><span>Ayrıntılı ayarlar · risk analizi ve katsayılar</span></summary><div class="ayr-ic"><p class="mut" style="margin-top:0">Koruma düzeyi ÇŞB Tablo-1’e göre risk analizinden çıkar. Yapı türü seçildiyse katsayılar dolmuştur; gerekirse değiştirin.</p><div class="grid"><label>Risk yöntemi<select id="rY"><option value="nfc">NF C 17-102 (E yöntemi)</option><option value="iec">TS EN 62305-2 (R1, basitleştirilmiş)</option></select><small class="ip">Çoğu proje için NF C 17-102 yeterlidir</small></label>
+<label>Yıllık orajlı gün Td<input id="Td" inputmode="decimal" title="MGM uzun yıllar oraj haritası"><small class="ip">İl seçince gelir; bildiğiniz istasyon değeri varsa yazın</small></label>
+<label>Ng formülü<select id="ngF"><option value="a">Ng = 0,1·Td (NF C 17-102 / TS EN 62305-2)</option><option value="b">Ng = 0,04·Td^1,25 (IEC 61024-1-1)</option><option value="c">Ng doğrudan gir</option></select><small class="ip">Değiştirmeyin</small></label>
+<label id="ngWrap" class="hid">Ng (yıldırım/km²·yıl)<input id="Ngd" inputmode="decimal"><small class="ip">Yıllık km² başına yıldırım</small></label>
+<label>C1 / CD · Çevre<select id="C1"><option value="0.25">Aynı/daha yüksek yapı ve ağaçlarla çevrili (0,25)</option><option value="0.5">Daha alçak yapılarla çevrili (0,5)</option><option value="1">Yüksekliğinin 3 katı mesafede yapı yok (1)</option><option value="2">Tepe üzerinde, yalnız (2)</option></select><small class="ip">Binanın çevresindeki yapılar</small></label>
+<label class="nfcF">C2 · Yapı malzemesi<select id="C2y"><option value="m">Metal</option><option value="o">Olağan (betonarme, tuğla)</option><option value="y">Yanıcı (ahşap vb.)</option></select><small class="ip">Binanın taşıyıcı sistemi</small></label>
+<label class="nfcF">C2 · Çatı malzemesi<select id="C2c"><option value="m">Metal</option><option value="o">Olağan</option><option value="y">Yanıcı</option></select><small class="ip">Çatı kaplaması</small></label>
+<label class="nfcF">C2 elle (boş = tablo)<input id="C2m" inputmode="decimal" title="Bazı onaylı projelerde tuğla/beton yapı + kiremit çatı için 1,5 kullanılıyor"><small class="ip">Genelde boş bırakın</small></label>
+<label class="nfcF">C3 · İçerik<select id="C3"><option value="0.5">Değersiz, yanmaz (0,5)</option><option value="1">Olağan değer / normal yanıcı (1)</option><option value="2">Yüksek değer / kolay yanıcı (2)</option><option value="3">Paha biçilmez, çok yanıcı, patlayıcı (3)</option></select><small class="ip">İçerideki eşyanın değeri ve yanıcılığı</small></label>
+<label class="nfcF">C4 · Kullanım<select id="C4"><option value="0.5">Boş / insansız (0,5)</option><option value="1">Normal kullanım (1)</option><option value="3">Tahliyesi zor, panik riski (3)</option></select><small class="ip">İçerideki insan durumu</small></label>
+<label class="nfcF">C5 · Sonuç<select id="C5"><option value="1">Hizmet sürekliliği gerekmez, çevreye etkisi yok (1)</option><option value="5">Hizmet sürekliliği gerekli, sınırlı çevre etkisi (5)</option><option value="10">Çevreye ciddi etki (10)</option></select><small class="ip">Yıldırım düşerse sonucu</small></label>
+<label class="iecF">Yapı türü LF<select id="LF"><option value="0.1">Hastane, otel, okul, kamu binası (10⁻¹)</option><option value="0.05">Eğlence yeri, ibadethane, müze (5·10⁻²)</option><option value="0.02" selected>Sanayi, ticari (2·10⁻²)</option><option value="0.01">Diğer / konut (10⁻²)</option></select><small class="ip">Binanın kullanım türü</small></label>
+<label class="iecF">Yangın riski rf<select id="rf"><option value="1">Patlama: Bölge 0/20, katı patlayıcı (1)</option><option value="0.1">Patlama Bölge 1/21 veya yüksek yangın (10⁻¹)</option><option value="0.01" selected>Olağan yangın riski (10⁻²)</option><option value="0.001">Düşük yangın riski / Bölge 2/22 (10⁻³)</option><option value="0">Yok (0)</option></select><small class="ip">Yangın çıkma olasılığı</small></label>
+<label class="iecF">Yangın önlemi rp<select id="rp"><option value="1">Yok (1)</option><option value="0.5">Söndürücü, elle alarm, hidrant (0,5)</option><option value="0.2">Otomatik söndürme / alarm (0,2)</option></select><small class="ip">Yangın söndürme önlemleri</small></label>
+<label class="iecF">Özel tehlike hz<select id="hz"><option value="1">Yok (1)</option><option value="2">Düşük panik: ≤2 kat, &lt;100 kişi (2)</option><option value="5">Orta panik &lt;1000 kişi / zor tahliye (5)</option><option value="10">Yüksek panik &gt;1000 kişi (10)</option></select><small class="ip">Panik ve tahliye durumu</small></label>
+<label class="iecF">Zemin rt (dokunma/adım)<select id="rt"><option value="0.01">Toprak, beton (10⁻²)</option><option value="0.001">Mermer, seramik (10⁻³)</option><option value="0.0001">Çakıl, halı (10⁻⁴)</option><option value="0.00001">Asfalt, ahşap, muşamba (10⁻⁵)</option></select><small class="ip">Bina çevresindeki zemin</small></label>
+<label class="iecF">Dokunma önlemi PTA<select id="PTA"><option value="1">Yok (1)</option><option value="0.1">Uyarı levhası (10⁻¹)</option><option value="0.01">İniş yalıtımı / potansiyel dengeleme (10⁻²)</option><option value="0">Fiziksel engel (0)</option></select><small class="ip">İniş iletkeni çevresindeki önlem</small></label>
+<label class="iecF">Giren hat sayısı<select id="nL"><option value="1">1 (enerji)</option><option value="2" selected>2 (enerji + telekom)</option></select><small class="ip">Binaya giren kablo hatları</small></label>
+<label class="iecF">Hat güzergâhı CI<select id="CI"><option value="1">Havai (1)</option><option value="0.5" selected>Yeraltı kablo (0,5)</option></select><small class="ip">Hattın geçtiği yer</small></label>
+<label class="iecF">Hat tipi CT<select id="CT"><option value="1" selected>AG hat (1)</option><option value="0.2">YG + trafo (0,2)</option></select><small class="ip">Hattın gerilimi</small></label>
+<label class="iecF">Hat çevresi CE<select id="CE"><option value="1">Kırsal (1)</option><option value="0.5" selected>Banliyö (0,5)</option><option value="0.1">Kentsel (0,1)</option><option value="0.01">Yüksek binalı kent (0,01)</option></select><small class="ip">Hattın geçtiği bölge</small></label>
+<label class="iecF">Hat ekranı PLD<select id="PLD"><option value="1">Ekransız / ekran bağlı değil (1)</option><option value="0.95">Ekranlı, RS 5–20 Ω/km (0,95)</option><option value="0.6">Ekranlı, RS 1–5 Ω/km (0,6)</option><option value="0.2">Ekranlı, RS ≤ 1 Ω/km (0,2)</option></select><small class="ip">Kablo ekranlı mı</small></label>
+<label class="iecF">Hat uzunluğu LL (m)<input id="LL" inputmode="decimal"><small class="ip">Bilmiyorsanız 1000 m</small></label>
+<label class="iecF">Yılda bulunma tz (saat)<input id="tz" inputmode="decimal"><small class="ip">Sürekli kullanılıyorsa 8760</small></label>
+<label>Koruma düzeyi<select id="lvlSel"><option value="auto">Risk sonucuna göre</option><option value="1">Düzey I (elle)</option><option value="2">Düzey II (elle)</option><option value="3">Düzey III (elle)</option><option value="4">Düzey IV (elle)</option></select><small class="ip">Genelde “Risk sonucuna göre” kalsın</small></label></div><p class="mut">Td için <a href="https://www.amper.com.tr/aktifparatoner/oraj.htm">MGM uzun yıllar (1970–2003) oraj haritası</a>: Kocaeli–Sakarya 10–20 gün bandında; Antalya, Muğla, Hatay ve Kars çevresi 30–40+. Şüphede bandın üst değerini alın.</p><div class="scroll" style="margin-top:12px"><table class="stack" id="riskT"></table></div></div></details>
+<p class="mut" id="ornek">Projeler bu cihazda saklanır. Yeni iş için üstteki “+ Yeni proje”ye basın.</p>
+<div class="adim-alt"><span></span><button class="btn pri" type="button" data-git="2">İleri: Paratoner →</button></div>
+</section>
 
-<details class="card" id="risk"><summary><h2>2 · Risk ve koruma düzeyi</h2><span class="sum" id="sum-risk"></span></summary>
-
-<p class="mut" style="margin-top:0">ÇŞB şartnamesi düzeyi yıldırım risk raporuyla seçer (Tablo-1). İki yöntem var: NF C 17-102 basitleştirilmiş (E = 1 − Nc/Nd; Amper hesaplayıcısıyla aynı katsayılar) ve TS EN 62305-2 can kaybı riski R1 (tolere edilebilir R<sub>T</sub> = 10⁻⁵).</p>
-<div class="grid">
-<label>Risk yöntemi<select id="rY"><option value="nfc">NF C 17-102 (E yöntemi)</option><option value="iec">TS EN 62305-2 (R1, basitleştirilmiş)</option></select></label>
-<label>Yıllık orajlı gün Td<input id="Td" inputmode="decimal" title="MGM uzun yıllar oraj haritası"></label>
-<label>Ng formülü<select id="ngF"><option value="a">Ng = 0,1·Td (NF C 17-102 / TS EN 62305-2)</option><option value="b">Ng = 0,04·Td^1,25 (IEC 61024-1-1)</option><option value="c">Ng doğrudan gir</option></select></label>
-<label id="ngWrap" class="hid">Ng (yıldırım/km²·yıl)<input id="Ngd" inputmode="decimal"></label>
-<label>C1 / CD · Çevre<select id="C1"><option value="0.25">Aynı/daha yüksek yapı ve ağaçlarla çevrili (0,25)</option><option value="0.5">Daha alçak yapılarla çevrili (0,5)</option><option value="1">Yüksekliğinin 3 katı mesafede yapı yok (1)</option><option value="2">Tepe üzerinde, yalnız (2)</option></select></label>
-<label class="nfcF">C2 · Yapı malzemesi<select id="C2y"><option value="m">Metal</option><option value="o">Olağan (betonarme, tuğla)</option><option value="y">Yanıcı (ahşap vb.)</option></select></label>
-<label class="nfcF">C2 · Çatı malzemesi<select id="C2c"><option value="m">Metal</option><option value="o">Olağan</option><option value="y">Yanıcı</option></select></label>
-<label class="nfcF">C2 elle (boş = tablo)<input id="C2m" inputmode="decimal" title="Bazı onaylı projelerde tuğla/beton yapı + kiremit çatı için 1,5 kullanılıyor"></label>
-<label class="nfcF">C3 · İçerik<select id="C3"><option value="0.5">Değersiz, yanmaz (0,5)</option><option value="1">Olağan değer / normal yanıcı (1)</option><option value="2">Yüksek değer / kolay yanıcı (2)</option><option value="3">Paha biçilmez, çok yanıcı, patlayıcı (3)</option></select></label>
-<label class="nfcF">C4 · Kullanım<select id="C4"><option value="0.5">Boş / insansız (0,5)</option><option value="1">Normal kullanım (1)</option><option value="3">Tahliyesi zor, panik riski (3)</option></select></label>
-<label class="nfcF">C5 · Sonuç<select id="C5"><option value="1">Hizmet sürekliliği gerekmez, çevreye etkisi yok (1)</option><option value="5">Hizmet sürekliliği gerekli, sınırlı çevre etkisi (5)</option><option value="10">Çevreye ciddi etki (10)</option></select></label>
-<label class="iecF">Yapı türü LF<select id="LF"><option value="0.1">Hastane, otel, okul, kamu binası (10⁻¹)</option><option value="0.05">Eğlence yeri, ibadethane, müze (5·10⁻²)</option><option value="0.02" selected>Sanayi, ticari (2·10⁻²)</option><option value="0.01">Diğer / konut (10⁻²)</option></select></label>
-<label class="iecF">Yangın riski rf<select id="rf"><option value="1">Patlama: Bölge 0/20, katı patlayıcı (1)</option><option value="0.1">Patlama Bölge 1/21 veya yüksek yangın (10⁻¹)</option><option value="0.01" selected>Olağan yangın riski (10⁻²)</option><option value="0.001">Düşük yangın riski / Bölge 2/22 (10⁻³)</option><option value="0">Yok (0)</option></select></label>
-<label class="iecF">Yangın önlemi rp<select id="rp"><option value="1">Yok (1)</option><option value="0.5">Söndürücü, elle alarm, hidrant (0,5)</option><option value="0.2">Otomatik söndürme / alarm (0,2)</option></select></label>
-<label class="iecF">Özel tehlike hz<select id="hz"><option value="1">Yok (1)</option><option value="2">Düşük panik: ≤2 kat, &lt;100 kişi (2)</option><option value="5">Orta panik &lt;1000 kişi / zor tahliye (5)</option><option value="10">Yüksek panik &gt;1000 kişi (10)</option></select></label>
-<label class="iecF">Zemin rt (dokunma/adım)<select id="rt"><option value="0.01">Toprak, beton (10⁻²)</option><option value="0.001">Mermer, seramik (10⁻³)</option><option value="0.0001">Çakıl, halı (10⁻⁴)</option><option value="0.00001">Asfalt, ahşap, muşamba (10⁻⁵)</option></select></label>
-<label class="iecF">Dokunma önlemi PTA<select id="PTA"><option value="1">Yok (1)</option><option value="0.1">Uyarı levhası (10⁻¹)</option><option value="0.01">İniş yalıtımı / potansiyel dengeleme (10⁻²)</option><option value="0">Fiziksel engel (0)</option></select></label>
-<label class="iecF">Giren hat sayısı<select id="nL"><option value="1">1 (enerji)</option><option value="2" selected>2 (enerji + telekom)</option></select></label>
-<label class="iecF">Hat güzergâhı CI<select id="CI"><option value="1">Havai (1)</option><option value="0.5" selected>Yeraltı kablo (0,5)</option></select></label>
-<label class="iecF">Hat tipi CT<select id="CT"><option value="1" selected>AG hat (1)</option><option value="0.2">YG + trafo (0,2)</option></select></label>
-<label class="iecF">Hat çevresi CE<select id="CE"><option value="1">Kırsal (1)</option><option value="0.5" selected>Banliyö (0,5)</option><option value="0.1">Kentsel (0,1)</option><option value="0.01">Yüksek binalı kent (0,01)</option></select></label>
-<label class="iecF">Hat ekranı PLD<select id="PLD"><option value="1">Ekransız / ekran bağlı değil (1)</option><option value="0.95">Ekranlı, RS 5–20 Ω/km (0,95)</option><option value="0.6">Ekranlı, RS 1–5 Ω/km (0,6)</option><option value="0.2">Ekranlı, RS ≤ 1 Ω/km (0,2)</option></select></label>
-<label class="iecF">Hat uzunluğu LL (m)<input id="LL" inputmode="decimal"></label>
-<label class="iecF">Yılda bulunma tz (saat)<input id="tz" inputmode="decimal"></label>
-<label>Koruma düzeyi<select id="lvlSel"><option value="auto">Risk sonucuna göre</option><option value="1">Düzey I (elle)</option><option value="2">Düzey II (elle)</option><option value="3">Düzey III (elle)</option><option value="4">Düzey IV (elle)</option></select></label>
-</div>
-<p class="mut">Td için <a href="https://www.amper.com.tr/aktifparatoner/oraj.htm">MGM uzun yıllar (1970–2003) oraj haritası</a>: Kocaeli–Sakarya 10–20 gün bandında; Antalya, Muğla, Hatay ve Kars çevresi 30–40+. Şüphede bandın üst değerini alın.</p>
-<div class="scroll" style="margin-top:12px"><table class="stack" id="riskT"></table></div>
-</details>
-
-<details class="card" id="yakalama" open><summary><h2>3 · Yakalama sistemi</h2><span class="sum" id="sum-yakalama"></span></summary>
-
-<div class="seg" role="group" aria-label="Yöntem">
+<section class="adim" data-adim="2" id="yakalama" hidden>
+<h2 class="adim-bas">Paratoner ve yakalama sistemi</h2>
+<p class="adim-acik">Yöntemi seçin, paratoneri plana yerleştirin. Çatının korunup korunmadığı plan üstünde görünür.</p>
+<section class="panel"><h3 class="bas">Yöntem</h3><div class="seg" role="group" aria-label="Yöntem">
 <button type="button" data-m="ese">Aktif paratoner</button><button type="button" data-m="far">Faraday kafesi</button><button type="button" data-m="fra">Franklin çubukları</button>
 </div>
-<div id="mEse" class="grid">
-<label>Hesap esası<select id="eseEd"><option value="csb">ÇŞB şartnamesi (D: 20/45/60 m)</option><option value="n11">NF C 17-102:2011 (D: 20/30/45/60 m)</option></select></label>
-<label>Katalogdan seç<select id="katSec"></select></label>
-<label>Paratoner modeli<input id="model" placeholder="ör. piezoelektrik, marka/model"></label>
-<label>ΔT (µs) · üretici verisi<input id="dT" inputmode="decimal" title="Üretici test raporundaki erken akış süresi; 2011 sürümünde en fazla 60 µs dikkate alınır"></label>
-<label>Uç yüksekliği çatı üstü (m)<input id="hm" inputmode="decimal"></label>
-<label>Direk konumu x (m)<input id="mx" inputmode="decimal"></label>
-<label>Direk konumu y (m)<input id="my" inputmode="decimal"></label>
-<label>Çatı yatay iletken boyu (m)<input id="Lh" inputmode="decimal" placeholder="boş = en yakın kenara mesafe"></label>
-<label>Direk çapı<select id="dCap"><option value='2"'>2" (60,3 mm) · şartname</option><option value='2 1/2"'>2 1/2" (76,1 mm)</option><option value='3"'>3" (88,9 mm)</option></select></label>
-<label>İniş iletkeni<select id="iTip"><option value="2x50">2×50 mm² som bakır (ÇŞB)</option><option value="serit">Cu şerit 30×2 mm</option><option value="yuv">2×Ø8 mm Cu yuvarlak</option><option value="al">Al 95 mm²</option><option value="ozel">Özel iniş kablosu 50 mm²</option></select></label>
-<div style="grid-column:1/-1"><div class="mut" style="margin:4px 0 6px">Ek paratoner başlıkları (site veya büyük çatı). Konumlar aynı plan eksenindedir; h çatıdan uç yüksekliği.</div><div id="basList"></div><button class="btn" type="button" id="basEkle">+ Başlık ekle</button><input type="hidden" id="ekBas"></div>
-</div>
-<div id="mFar" class="grid hid">
-<label>Kafes kuralı<select id="farRule"><option value="max">İkisinden sıkı olanı (önerilen)</option><option value="csb">Yalnız ÇŞB şartnamesi</option><option value="iec">Yalnız TS EN 62305-3</option></select></label>
-<label>Kafes üstü Franklin aralığı (m)<input id="fa" inputmode="decimal" title="Şartname: 5–10 m aralık, boy en az 30 cm"></label>
-<label>Franklin ucu boyu (m)<input id="fl" inputmode="decimal"></label>
-</div>
-<div id="mFra" class="grid hid">
-<label>Çubuk yüksekliği çatı üstü (m)<input id="hr" inputmode="decimal"></label>
-<label>Koruma açısı kaynağı<select id="angSrc"><option value="csb">ÇŞB Tablo-2 (ara değer)</option><option value="man">Elle gir</option></select></label>
-<label id="angWrap" class="hid">α (°)<input id="angM" inputmode="decimal"></label>
-</div>
-<div class="scroll" style="margin-top:12px"><table class="stack" id="yakT"></table></div>
-</details>
+<div id="mEse"><div class="grid"><label>Katalogdan seç<select id="katSec"></select><small class="ip">Ayarlar’da kaydettiğiniz ürünlerden seçin</small></label>
+<label>Paratoner modeli<input id="model" placeholder="ör. piezoelektrik, marka/model"><small class="ip">Paratoner başlığının marka / modeli</small></label>
+<label>ΔT (µs) · üretici verisi<input id="dT" inputmode="decimal" title="Üretici test raporundaki erken akış süresi; 2011 sürümünde en fazla 60 µs dikkate alınır"><small class="ip">Üreticinin test raporundaki değer — genelde 15–60 µs</small></label>
+<label>Uç yüksekliği çatı üstü (m)<input id="hm" inputmode="decimal"><small class="ip">Paratonerin çatıdan yüksekliği — genelde 5–6 m</small></label>
+<label>Direk konumu x (m)<input id="mx" inputmode="decimal"><small class="ip">Plana dokunarak da yerleştirebilirsiniz</small></label>
+<label>Direk konumu y (m)<input id="my" inputmode="decimal"><small class="ip">Plana dokunarak da yerleştirebilirsiniz</small></label></div></div>
+<div id="mFar" class="hid"><div class="grid"><label>Kafes üstü Franklin aralığı (m)<input id="fa" inputmode="decimal" title="Şartname: 5–10 m aralık, boy en az 30 cm"><small class="ip">Şartname: 5–10 m arası</small></label>
+<label>Franklin ucu boyu (m)<input id="fl" inputmode="decimal"><small class="ip">En az 0,3 m</small></label></div></div>
+<div id="mFra" class="hid"><div class="grid"><label>Çubuk yüksekliği çatı üstü (m)<input id="hr" inputmode="decimal"><small class="ip">Çubuğun çatıdan yüksekliği</small></label></div></div>
+</section>
+<section class="panel"><h3 class="bas">Çatı planı <span class="mut" id="figHint" style="font-weight:400;font-size:13px;color:#dbe6ff"></span></h3>
+<div class="fig" id="fig"><svg id="svg" role="img" aria-label="Ölçekli çatı planı"></svg></div>
+<h2 id="figT" class="gizli">Sonuç</h2>
+</section>
+<div class="durum-kutu" id="yakOzK"><b id="yakOz"></b></div>
+<details class="ayr"><summary><span>Ayrıntılı ayarlar · paratoner</span></summary><div class="ayr-ic"><div data-y="ese"><div class="grid"><label>Hesap esası<select id="eseEd"><option value="csb">ÇŞB şartnamesi (D: 20/45/60 m)</option><option value="n11">NF C 17-102:2011 (D: 20/30/45/60 m)</option></select><small class="ip">ÇŞB işlerinde “ÇŞB şartnamesi”</small></label>
+<label>Çatı yatay iletken boyu (m)<input id="Lh" inputmode="decimal" placeholder="boş = en yakın kenara mesafe"><small class="ip">Boş bırakın; en yakın kenara mesafe alınır</small></label>
+<label>Direk çapı<select id="dCap"><option value='2"'>2" (60,3 mm) · şartname</option><option value='2 1/2"'>2 1/2" (76,1 mm)</option><option value='3"'>3" (88,9 mm)</option></select><small class="ip">Şartname 2" öngörür</small></label>
+<label>İniş iletkeni<select id="iTip"><option value="2x50">2×50 mm² som bakır (ÇŞB)</option><option value="serit">Cu şerit 30×2 mm</option><option value="yuv">2×Ø8 mm Cu yuvarlak</option><option value="al">Al 95 mm²</option><option value="ozel">Özel iniş kablosu 50 mm²</option></select><small class="ip">ÇŞB: 2×50 mm² som bakır</small></label></div><div class="grid"><div style="grid-column:1/-1"><div class="mut" style="margin:4px 0 6px">Ek paratoner başlıkları (site veya büyük çatı). Konumlar aynı plan eksenindedir; h çatıdan uç yüksekliği.</div><div id="basList"></div><button class="btn" type="button" id="basEkle">+ Başlık ekle</button><input type="hidden" id="ekBas"></div></div></div><div data-y="far"><div class="grid"><label>Kafes kuralı<select id="farRule"><option value="max">İkisinden sıkı olanı (önerilen)</option><option value="csb">Yalnız ÇŞB şartnamesi</option><option value="iec">Yalnız TS EN 62305-3</option></select><small class="ip">Değiştirmeyin</small></label></div></div><div data-y="fra"><div class="grid"><label>Koruma açısı kaynağı<select id="angSrc"><option value="csb">ÇŞB Tablo-2 (ara değer)</option><option value="man">Elle gir</option></select><small class="ip">Değiştirmeyin</small></label>
+<label id="angWrap" class="hid">α (°)<input id="angM" inputmode="decimal"><small class="ip">Derece cinsinden</small></label></div></div><div class="scroll" style="margin-top:12px"><table class="stack" id="yakT"></table></div></div></details>
+<details class="ayr" id="kure"><summary><span>Ayrıntılı ayarlar · yuvarlanan küre kontrolü</span><small id="sum-kure"></small></summary><div class="ayr-ic"><p class="mut" style="margin-top:0">Küre yarıçapı R = 10·I<sup>0,65</sup> (I: düzeyin en küçük tepe akımı). Küre yalnız yakalama elemanlarına ve zemine değmeli; çatı ekipmanına değmemeli. Sarkma p = R − √(R² − (d/2)²); çubuklar arası en büyük açıklık d = 2√(2Rh − h²).</p><div class="grid"><label>Çatı ekipmanı yüksekliği (m)<input id="heq" inputmode="decimal" title="Klima, güneş paneli, baca vb. çatıdan yüksekliği"><small class="ip">Klima, güneş paneli gibi en yüksek ekipman</small></label>
+<label class="farF">Kafes iletkeni çatıdan yüksekliği (m)<input id="hcon" inputmode="decimal" title="Faraday kafesinde iletkenin çatıdan yüksekliği (destekler)"><small class="ip">İletken desteklerinin yüksekliği — genelde 0,1 m</small></label></div><div class="fig" style="height:190px;margin-top:12px;cursor:default"><svg id="ksvg" role="img" aria-label="Kürenin iki yakalama elemanı arasındaki sarkması"></svg></div><div class="scroll" style="margin-top:12px"><table class="stack" id="kureT"></table></div><h4 class="alt">Sarkma tablosu p (m)</h4><div class="scroll"><table id="pT"></table></div></div></details>
+<details class="ayr" id="inis"><summary><span>Ayrıntılı ayarlar · iniş iletkeni, ayırma mesafesi, dalga bastırıcı</span><small id="sum-inis"></small></summary><div class="ayr-ic"><div class="grid"><label>İletken malzemesi<select id="mat"><option value="cu">Bakır</option><option value="al">Alüminyum</option><option value="fe">Sıcak daldırma galvaniz çelik</option></select><small class="ip">Genelde bakır</small></label>
+<label>Koruyucu boru boyu (m)<input id="boru" inputmode="decimal" title="Şartname: zeminden en az 2 m"><small class="ip">Şartname: en az 2 m</small></label>
+<label>Test klemensi, boru üstü (mm)<input id="tkU" inputmode="numeric" title="Şartname: 200–300 mm"><small class="ip">Şartname: 200–300 mm</small></label>
+<label>Yıldırım sayacı<select id="say"><option value="0">Yok</option><option value="1">Var</option></select><small class="ip">İsteğe bağlı</small></label>
+<label>Ayırma ortamı km<select id="km"><option value="1">Hava (1)</option><option value="0.5">Beton, tuğla, ahşap (0,5)</option><option value="0.7">Yalıtkan destek ≥0,5 m (0,7)</option></select><small class="ip">Çoğu durumda “Hava”</small></label>
+<label>l · eşpotansiyel noktaya uzunluk (m)<input id="lsep" inputmode="decimal" placeholder="boş = H + uç"><small class="ip">Boş bırakın</small></label>
+<label>Mevcut mesafe d (m)<input id="dsep" inputmode="decimal" title="İniş iletkeni ile en yakın metal tesisat / elektrik hattı arası"><small class="ip">İniş iletkeni ile en yakın metal boru / kablo arası</small></label></div><div class="scroll" style="margin-top:12px"><table class="stack" id="inisT"></table></div><h4 class="alt">Dalga bastırıcı</h4><div class="grid"><label>Şebeke tipi<select id="seb"><option value="tncs">TN-C-S / TN-S (3F+N)</option><option value="tnc">TN-C (3F+PEN)</option><option value="tt">TT (3+1 devre)</option></select><small class="ip">Konutlarda genelde TN-C-S</small></label>
+<label>Giren metal hizmet sayısı<input id="nServ" inputmode="numeric" title="Enerji, telekom, su, doğalgaz vb. yapıya giren iletken hizmetler"><small class="ip">Elektrik, telefon, su, doğalgaz…</small></label></div><div class="scroll" style="margin-top:12px"><table class="stack" id="dkdT"></table></div></div></details>
+<div class="adim-alt"><button class="btn ikincil" type="button" data-git="1">← Geri</button><button class="btn pri" type="button" data-git="3">İleri: Topraklama →</button></div>
+</section>
 
-<details class="card" id="kure"><summary><h2>4 · Yuvarlanan küre kontrolü</h2><span class="sum" id="sum-kure"></span></summary>
-<p class="mut" style="margin-top:0">Küre yarıçapı R = 10·I<sup>0,65</sup> (I: düzeyin en küçük tepe akımı). Küre yalnız yakalama elemanlarına ve zemine değmeli; çatı ekipmanına değmemeli. Sarkma p = R − √(R² − (d/2)²); çubuklar arası en büyük açıklık d = 2√(2Rh − h²).</p>
-<div class="grid">
-<label>Çatı ekipmanı yüksekliği (m)<input id="heq" inputmode="decimal" title="Klima, güneş paneli, baca vb. çatıdan yüksekliği"></label>
-<label class="farF">Kafes iletkeni çatıdan yüksekliği (m)<input id="hcon" inputmode="decimal" title="Faraday kafesinde iletkenin çatıdan yüksekliği (destekler)"></label>
-</div>
-<div class="fig" style="height:190px;margin-top:12px;cursor:default"><svg id="ksvg" role="img" aria-label="Kürenin iki yakalama elemanı arasındaki sarkması"></svg></div>
-<div class="scroll" style="margin-top:12px"><table class="stack" id="kureT"></table></div>
-<h3>Sarkma tablosu p (m)</h3>
-<div class="scroll"><table id="pT"></table></div>
-</details>
+<section class="adim" data-adim="3" id="toprak" hidden>
+<h2 class="adim-bas">Topraklama</h2>
+<p class="adim-acik">Elektrot düzenini ve toprak özdirencini girin. Şartnameye göre direnç en fazla 10 Ω olmalı.</p>
+<section class="panel"><h3 class="bas">Topraklama</h3><div class="grid"><label>Tip A elektrot<select id="elek"><option value="kz">Kazayağı (düşey çubuklar)</option><option value="k">Düşey kazık (sıra)</option><option value="s">Yatay şerit</option></select><small class="ip">Aktif paratonerde genelde kazayağı</small></label>
+<label>Kazık boyu (m)<input id="Lk" inputmode="decimal"><small class="ip">Genelde 1,5–3,5 m</small></label>
+<label>İniş başına kazık sayısı<input id="nk" inputmode="numeric"><small class="ip">Kazayağında genelde 3</small></label></div><div class="grid"><label>Toprak özdirenci ρ (Ωm)<input id="rho" inputmode="decimal"><small class="ip">Bilmiyorsanız 100 Ωm; ölçtüyseniz yazın</small></label><div class="wen"><button class="btn ikincil" type="button" id="wenAl">Wenner ölçümünden al</button><small class="ip">Topraklama Sihirbazı’ndaki ölçümü getirir</small></div><label>Hedef direnç (Ω)<input id="Rh" inputmode="decimal" title="Şartname: en fazla 10 Ω"><small class="ip">Şartname: en fazla 10 Ω</small></label></div></section>
+<div class="durum-kutu" id="topOzK"><span>Tahmini topraklama direnci</span><b id="topOz"></b></div>
+<details class="ayr"><summary><span>Ayrıntılı ayarlar · topraklama</span></summary><div class="ayr-ic"><div class="grid"><label>Düzenleme<select id="tip"><option value="A">Tip A · her inişe elektrot</option><option value="B">Tip B · halka topraklayıcı</option></select><small class="ip">Aktif paratonerde A tipi</small></label>
+<label>Elektrot çapı<select id="eCap"><option value="14">Ø14 mm</option><option value="16">Ø16 mm</option><option value="19">Ø19 mm</option><option value="20">Ø20 mm som bakır</option></select><small class="ip">Genelde Ø20 som bakır</small></label>
+<label>Elektrot aralığı (m)<input id="ka" inputmode="decimal" title="En az elektrot boyu kadar"><small class="ip">En az elektrot boyu kadar</small></label>
+<label>Gömme derinliği (m)<input id="kd" inputmode="decimal"><small class="ip">Genelde 0,6 m</small></label>
+<label>Ölçülen direnç (Ω)<input id="Rm" inputmode="decimal" placeholder="ölçüm sonrası"><small class="ip">Ölçümden sonra yazın</small></label>
+<label>Topraklama iyileştirici (kg)<input id="iyi" inputmode="decimal" placeholder="0 = yok"><small class="ip">Kayalık zeminde; yoksa boş</small></label>
+<label>İniş başına şerit boyu (m)<input id="Ls" inputmode="decimal"><small class="ip">Yalnız “yatay şerit” seçildiyse</small></label></div><div class="scroll" style="margin-top:12px"><table class="stack" id="topT"></table></div></div></details>
+<div class="adim-alt"><button class="btn ikincil" type="button" data-git="2">← Geri</button><button class="btn pri" type="button" data-git="4">İleri: Sonuç ve çıktılar →</button></div>
+</section>
 
-<details class="card" id="inis"><summary><h2>5 · İniş, ayırma ve dalga bastırıcı</h2><span class="sum" id="sum-inis"></span></summary>
-
-<div class="grid">
-<label>İletken malzemesi<select id="mat"><option value="cu">Bakır</option><option value="al">Alüminyum</option><option value="fe">Sıcak daldırma galvaniz çelik</option></select></label>
-<label>Ayırma ortamı km<select id="km"><option value="1">Hava (1)</option><option value="0.5">Beton, tuğla, ahşap (0,5)</option><option value="0.7">Yalıtkan destek ≥0,5 m (0,7)</option></select></label>
-<label>l · eşpotansiyel noktaya uzunluk (m)<input id="lsep" inputmode="decimal" placeholder="boş = H + uç"></label>
-<label>Koruyucu boru boyu (m)<input id="boru" inputmode="decimal" title="Şartname: zeminden en az 2 m"></label>
-<label>Test klemensi, boru üstü (mm)<input id="tkU" inputmode="numeric" title="Şartname: 200–300 mm"></label>
-<label>Yıldırım sayacı<select id="say"><option value="0">Yok</option><option value="1">Var</option></select></label>
-<label>Mevcut mesafe d (m)<input id="dsep" inputmode="decimal" title="İniş iletkeni ile en yakın metal tesisat / elektrik hattı arası"></label>
-</div>
-<div class="scroll" style="margin-top:12px"><table class="stack" id="inisT"></table></div>
-<h3>Dalga bastırıcı (DKD)</h3>
-<div class="grid">
-<label>Şebeke tipi<select id="seb"><option value="tncs">TN-C-S / TN-S (3F+N)</option><option value="tnc">TN-C (3F+PEN)</option><option value="tt">TT (3+1 devre)</option></select></label>
-<label>Giren metal hizmet sayısı<input id="nServ" inputmode="numeric" title="Enerji, telekom, su, doğalgaz vb. yapıya giren iletken hizmetler"></label>
-</div>
-<div class="scroll" style="margin-top:12px"><table class="stack" id="dkdT"></table></div>
-</details>
-
-<details class="card" id="toprak"><summary><h2>6 · Topraklama</h2><span class="sum" id="sum-toprak"></span></summary>
-
-<div class="grid">
-<label>Toprak özdirenci ρ (Ωm)<input id="rho" inputmode="decimal"></label>
-<div style="display:flex;align-items:end"><button class="btn" type="button" id="wenAl" style="width:100%">Wenner ölçümünden al</button></div>
-<label>Düzenleme<select id="tip"><option value="A">Tip A · her inişe elektrot</option><option value="B">Tip B · halka topraklayıcı</option></select></label>
-<label>Tip A elektrot<select id="elek"><option value="kz">Kazayağı (düşey çubuklar)</option><option value="k">Düşey kazık (sıra)</option><option value="s">Yatay şerit</option></select></label>
-<label>Elektrot çapı<select id="eCap"><option value="14">Ø14 mm</option><option value="16">Ø16 mm</option><option value="19">Ø19 mm</option><option value="20">Ø20 mm som bakır</option></select></label>
-<label>Kazık boyu (m)<input id="Lk" inputmode="decimal"></label>
-<label>Elektrot aralığı (m)<input id="ka" inputmode="decimal" title="En az elektrot boyu kadar"></label>
-<label>Gömme derinliği (m)<input id="kd" inputmode="decimal"></label>
-<label>Hedef direnç (Ω)<input id="Rh" inputmode="decimal" title="Şartname: en fazla 10 Ω"></label>
-<label>Ölçülen direnç (Ω)<input id="Rm" inputmode="decimal" placeholder="ölçüm sonrası"></label>
-<label>Topraklama iyileştirici (kg)<input id="iyi" inputmode="decimal" placeholder="0 = yok"></label>
-<label>İniş başına kazık sayısı<input id="nk" inputmode="numeric"></label>
-<label>İniş başına şerit boyu (m)<input id="Ls" inputmode="decimal"></label>
-</div>
-<div class="scroll" style="margin-top:12px"><table class="stack" id="topT"></table></div>
-</details>
-
-<details class="card" id="malzeme"><summary><h2>7 · Malzeme listesi</h2><span class="sum" id="sum-malzeme"></span></summary>
-
-<p class="mut" style="margin-top:0">Metrajlar plan ölçülerinden yaklaşık çıkar; birleşim, fire ve köşe dönüşleri için pay bırakın. Birim fiyatlar bu cihazda hatırlanır ve üç yöntemin maliyet karşılaştırmasında kullanılır.</p>
-<div class="grid" style="margin-bottom:10px"><label>İşçilik (malzemenin %'si)<input id="isc" inputmode="decimal"></label></div>
-<table class="stack" id="malT"></table>
-<h3>Yöntem maliyet karşılaştırması</h3>
-<div class="scroll"><table class="stack" id="karT"></table></div>
-<div class="row"><button class="btn p" type="button" id="bTeklif">Teklife aktar</button></div>
-</details>
-
-<style>
-#rapor .doc{font-size:15px}#rapor .doc h3{border-bottom:1px solid var(--line);padding-bottom:4px}
-@media print{.top,.side,.card:not(#rapor),#rapor .row{display:none!important}#rapor{display:block}.wrap{display:block;padding:0}body{background:#fff;color:#000}.card{border:0}}
-</style>
-<details class="card" id="rapor"><summary><h2>8 · Hesap raporu</h2><span class="sum" id="sum-rapor"></span></summary>
-
-<div class="row">
-<button class="btn p" id="bPrint" type="button">Yazdır / PDF</button>
-<button class="btn" id="bCopy" type="button">Raporu kopyala</button>
-<button class="btn p" id="bRisk" type="button">Risk raporu (Word)</button>
-<button class="btn" id="bRiskP" type="button">Risk raporu yazdır / PDF</button>
-<button class="btn p" id="bForm" type="button">Bilgi formu (Word)</button>
-<button class="btn" id="bFormP" type="button">Bilgi formu yazdır / PDF</button>
-<button class="btn p" id="bDet" type="button">Detay paftası DXF</button>
-<label style="display:inline-grid">Parça detay ölçeği<select id="pOl"><option value="1">1:1</option><option value="5">5:1 (büyütülmüş)</option></select></label>
-<button class="btn" id="bDxf" type="button">Plan DXF</button>
-<button class="btn" id="bDxfC" type="button">DXF metnini kopyala</button>
-<button class="btn" id="bJson" type="button">Projeyi kopyala (JSON)</button>
-<button class="btn" id="bLoad" type="button">JSON yapıştır</button>
-<button class="btn" id="bReset" type="button">Örneğe dön</button>
+<section class="adim" data-adim="4" id="sonuc" hidden>
+<h2 class="adim-bas">Sonuç ve çıktılar</h2>
+<p class="adim-acik">Hesabın özeti aşağıda. Pafta, rapor ve teklifi buradan alın.</p>
+<section class="panel"><h3 class="bas">Özet</h3><div class="kpis" id="kpis"></div><div class="msgs" id="msgs"></div></section>
+<div class="ciktilar">
+<div class="cikti"><div class="cikti-ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15h18M13 15v6M7 7h4v4H7z"/></svg></div><div class="cikti-m"><b>Detay paftası (DXF)</b><small>AutoCAD’de açılır; dört detay, notlar ve antet</small><div class="cikti-d"><button class="btn pri" id="bDet" type="button">Paftayı indir</button><button class="btn ikincil" id="bDxf" type="button">Çatı planı DXF</button><label style="display:inline-grid">Parça detay ölçeği<select id="pOl"><option value="1">1:1</option><option value="5">5:1 (büyütülmüş)</option></select><small class="ip">Küçük parçaları büyütür</small></label></div></div></div>
+<div class="cikti"><div class="cikti-ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></div><div class="cikti-m"><b>Yıldırım risk raporu</b><small>Onay dosyası için; Word veya PDF</small><div class="cikti-d"><button class="btn pri" id="bRisk" type="button">Word</button><button class="btn ikincil" id="bRiskP" type="button">PDF / yazdır</button></div></div></div>
+<div class="cikti"><div class="cikti-ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></div><div class="cikti-m"><b>Bilgi formu</b><small>Şartnamenin istediği tek sayfalık form</small><div class="cikti-d"><button class="btn pri" id="bForm" type="button">Word</button><button class="btn ikincil" id="bFormP" type="button">PDF / yazdır</button></div></div></div>
+<div class="cikti"><div class="cikti-ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V7l-5-5H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h7"/><path d="M14 2v5h6M16 19h6M19 16v6"/></svg></div><div class="cikti-m"><b>Teklif</b><small>Malzeme listesi fiyatlarıyla teklif ekranına geçer</small><div class="cikti-d"><button class="btn pri" id="bTeklif" type="button">Teklife aktar</button><button class="btn ikincil" type="button" id="fiyatAc">Birim fiyatları gir</button></div></div></div>
 </div>
 <p class="mut" id="stat" aria-live="polite"></p>
-<textarea id="jsonBox" class="hid" rows="5" style="width:100%;font:13px monospace;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px" placeholder="JSON'u buraya yapıştırın, sonra tekrar ‘JSON yapıştır’a basın"></textarea>
-<div class="doc" id="doc"></div>
-</details>
+<details class="ayr" id="malzeme"><summary><span>Malzeme listesi ve yöntem maliyet karşılaştırması</span><small id="sum-malzeme"></small></summary><div class="ayr-ic"><p class="mut" style="margin-top:0">Metrajlar plan ölçülerinden yaklaşık çıkar; birleşim, fire ve köşe dönüşleri için pay bırakın. Birim fiyatlar bu cihazda hatırlanır ve üç yöntemin maliyet karşılaştırmasında kullanılır.</p><div class="grid" style="margin-bottom:10px"><label>İşçilik (malzemenin %'si)<input id="isc" inputmode="decimal"><small class="ip">Genelde %30–40</small></label></div><table class="stack" id="malT"></table><h4 class="alt">Yöntem maliyet karşılaştırması</h4><div class="scroll"><table class="stack" id="karT"></table></div></div></details>
+<details class="ayr" id="rapor"><summary><span>Hesap raporu (ekranda)</span><small id="sum-rapor"></small></summary><div class="ayr-ic"><div class="row"><button class="btn pri" id="bPrint" type="button">Yazdır / PDF</button><button class="btn ikincil" id="bCopy" type="button">Raporu kopyala</button></div><div class="doc" id="doc"></div></div></details>
+<details class="ayr"><summary><span>Diğer işlemler</span></summary><div class="ayr-ic"><div class="row"><button class="btn ikincil" id="bDxfC" type="button">DXF metnini kopyala</button><button class="btn ikincil" id="bJson" type="button">Projeyi kopyala (JSON)</button><button class="btn ikincil" id="bLoad" type="button">JSON yapıştır</button><button class="btn ikincil" id="bReset" type="button">Örnek değerlere dön</button></div><textarea id="jsonBox" class="hid" rows="5" placeholder="JSON'u buraya yapıştırın, sonra tekrar “JSON yapıştır”a basın"></textarea></div></details>
+<div class="adim-alt"><button class="btn ikincil" type="button" data-git="3">← Geri</button><span></span></div>
+</section>
 
-<details class="card" id="muayene"><summary><h2>9 · Yıllık muayene</h2><span class="sum" id="sum-muayene"></span></summary>
-<p class="mut" style="margin-top:0">ÇŞB şartnamesi bakımın yılda bir yapılmasını ister: fiziki kontrol, süreklilik, topraklama direnci, korozyon, dalga bastırıcı, yapı bağlantıları ve etkinlik. Kayıtlar bu projeyle saklanır, bir sonraki muayene Bakım Takvimi'ne düşer.</p>
+<section class="adim" data-adim="5" hidden>
+<h2 class="adim-bas">Yıllık muayene</h2>
+<p class="adim-acik">Tesisat kurulduktan sonra her yıl yapılan kontrol. Kayıt bu projeyle saklanır, sonraki muayene Bakım Takvimi’ne düşer.</p>
+<details class="panel acik-panel" id="muayene" open><summary class="bas">Muayene kaydı</summary><p class="mut" style="margin-top:0">ÇŞB şartnamesi bakımın yılda bir yapılmasını ister: fiziki kontrol, süreklilik, topraklama direnci, korozyon, dalga bastırıcı, yapı bağlantıları ve etkinlik. Kayıtlar bu projeyle saklanır, bir sonraki muayene Bakım Takvimi'ne düşer.</p>
 <div class="grid">
-<label>Muayene tarihi<input id="mTar" type="date"></label>
-<label>Muayene eden<input id="mKisi"></label>
-<label>Ölçü aleti / kalibrasyon<input id="mCihaz" placeholder="marka, seri no, kalibrasyon tarihi"></label>
-<label>Hava / zemin durumu<input id="mHava" placeholder="ör. kuru, 18 °C"></label>
+<label>Muayene tarihi<input id="mTar" type="date"><small class="ip">Muayene günü</small></label>
+<label>Muayene eden<input id="mKisi"><small class="ip">Adınız</small></label>
+<label>Ölçü aleti / kalibrasyon<input id="mCihaz" placeholder="marka, seri no, kalibrasyon tarihi"><small class="ip">Marka, seri no, kalibrasyon tarihi</small></label>
+<label>Hava / zemin durumu<input id="mHava" placeholder="ör. kuru, 18 °C"><small class="ip">ör. kuru, 18 °C</small></label>
 </div>
 <h3>Kontrol listesi</h3><div id="mKontrol"></div>
 <h3>Ölçümler (her test klemensi)</h3>
@@ -283,23 +286,21 @@ td.n,th.n{text-align:end;white-space:nowrap}
 <div class="row"><button class="btn p" type="button" id="mKaydet">Muayeneyi kaydet</button><button class="btn" type="button" id="mWord">Muayene raporu (Word)</button><button class="btn" type="button" id="mYaz">Yazdır / PDF</button></div>
 <p class="mut" id="mDurum"></p>
 <div class="scroll"><table class="stack" id="mListe"></table></div>
-<input type="hidden" id="muay">
-</details>
+<input type="hidden" id="muay"></details>
+</section>
 
-<details class="card" id="ayar"><summary><h2>10 · Ayarlar (tüm projeler)</h2><span class="sum" id="sum-ayar"></span></summary>
-<h3>DXF katman adları</h3><p class="mut" style="margin:0 0 6px">Boş bırakılan alan varsayılan adı kullanır. AutoCAD şablonunuzdaki adları yazın.</p><div class="grid" id="ayKat"></div>
+<section class="adim" data-adim="6" hidden>
+<h2 class="adim-bas">Ayarlar</h2>
+<p class="adim-acik">Bütün projelerde geçerli ayarlar: DXF katman ve blok adları, il istasyon değerleri, ürün kataloğu.</p>
+<details class="panel acik-panel" id="ayar" open><summary class="bas">Ayarlar</summary><h3>DXF katman adları</h3><p class="mut" style="margin:0 0 6px">Boş bırakılan alan varsayılan adı kullanır. AutoCAD şablonunuzdaki adları yazın.</p><div class="grid" id="ayKat"></div>
 <h3>DXF blok adları</h3><div class="grid" id="ayBlok"></div>
 <h3>İl istasyon değerleri (orajlı gün)</h3><p class="mut" style="margin:0 0 6px">MGM istasyon değeri girilen illerde harita bandı yerine bu değer kullanılır. Kaynağı da yazın.</p>
 <div class="grid"><label>İl<select id="ayIl"></select></label><label>Orajlı gün<input id="ayIlV" inputmode="decimal"></label><label>Kaynak<input id="ayIlK" placeholder="ör. MGM istasyon verisi"></label><div style="display:flex;align-items:end"><button class="btn" type="button" id="ayIlE" style="width:100%">Ekle / güncelle</button></div></div>
 <div class="scroll"><table class="stack" id="ayIlT"></table></div>
 <h3>Ürün kataloğu (aktif paratoner)</h3>
 <div class="grid"><label>Marka / model<input id="ayKM"></label><label>ΔT (µs)<input id="ayKT" inputmode="decimal"></label><label>Birim fiyat ₺<input id="ayKF" inputmode="decimal"></label><div style="display:flex;align-items:end"><button class="btn" type="button" id="ayKE" style="width:100%">Kataloğa ekle</button></div></div>
-<div class="scroll"><table class="stack" id="ayKatT"></table></div>
-</details>
-
-<details class="card" id="kaynak"><summary><h2>Kaynaklar ve notlar</h2><span class="sum" id="sum-kaynak"></span></summary>
-
-<ul class="mut" style="padding-inline-start:18px;margin:0;display:grid;gap:6px">
+<div class="scroll"><table class="stack" id="ayKatT"></table></div></details>
+<details class="ayr" id="kaynak"><summary><span>Kaynaklar ve notlar</span></summary><div class="ayr-ic"><ul class="mut" style="padding-inline-start:18px;margin:0;display:grid;gap:6px">
 <li><a href="https://webdosya.csb.gov.tr/db/yfk/icerikler/e7---yildirimdan-korunma-paratoner-tes-sati-20190412135711.pdf">ÇŞB Elektrik Tesisatı Genel Teknik Şartnamesi, Bölüm 7 (2019)</a> — Tablo-1…6, 28 m iniş kuralı, 10 Ω, 1,5 m ve 6 m kuralları.</li>
 <li><a href="https://webdosya.csb.gov.tr/db/yfk/icerikler/yildirimdan-korunma-tes-sati-20230126101147.pdf">ÇŞB Yıldırımdan Korunma Tesisatı (2023 metni)</a> — tablolar 2019 ile aynı.</li>
 <li><a href="https://aso.org.tr/uploads/attachments/%C5%9Eartname%20Taslak.pdf">TS EN IEC 62305 esaslı şartname taslağı (ASO)</a> — küre yarıçapı, ki/kc/km, l1, tip B, muayene periyotları.</li>
@@ -307,11 +308,11 @@ td.n,th.n{text-align:end;white-space:nowrap}
 <li>Tip A için l1 eğrisi (TS EN 62305-3 Şekil 3) sayısallaştırılmış yaklaşıktır: Sınıf I l1 = 0,03ρ − 10, Sınıf II l1 = 0,02ρ − 5 (ρ &gt; 500 Ωm), Sınıf III–IV 5 m.</li>
 <li>Topraklama direnci yaklaşık formüllerle (kazık ρ/L, şerit 2ρ/L, halka 2ρ/3D) hesaplanır; elektrotlar arası etkileşim ihmal edilir. Kesin değer ölçümle doğrulanmalıdır.</li>
 <li>EMO yayınları aktif paratonerin TS EN 62305 kapsamında olmadığını vurgular; kamu işinde ÇŞB şartnamesi aktif paratonere izin verir. İdarenin istediği esası kontrol edin.</li>
-</ul>
-</details>
-</div>
-</main>
+</ul></div></details>
+</section>
 
+</main>
+</div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -567,7 +568,7 @@ function render(){
     row('LA = LU',fe(q.LA),'rt·LT·tz/8760, LT = 10⁻²')+row('LB = LV',fe(q.LB),'rp·rf·hz·LF·tz/8760')+
     q.rows.map(x=>row('R1 · '+(x.c?'Sınıf '+ROM[x.c]+' + DKD':'korumasız'),fe(x.R),x.R<=1e-5?'≤ 10⁻⁵ uygun':'> 10⁻⁵')).join('')+lvTxt+'</tbody>'}
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===method));
-  $('mEse').classList.toggle('hid',method!=='ese');$('mFar').classList.toggle('hid',method!=='far');$('mFra').classList.toggle('hid',method!=='fra');
+  $('mEse').classList.toggle('hid',method!=='ese');$('mFar').classList.toggle('hid',method!=='far');$('mFra').classList.toggle('hid',method!=='fra');document.querySelectorAll('[data-y]').forEach(e=>e.hidden=e.dataset.y!==method);
   $('ngWrap').classList.toggle('hid',$('ngF').value!=='c');document.querySelectorAll('.nfcF').forEach(e=>e.classList.toggle('hid',r.rY!=='nfc'));document.querySelectorAll('.farF').forEach(e=>e.classList.toggle('hid',method!=='far'));document.querySelectorAll('.Lf').forEach(e=>e.classList.toggle('hid',$('shp').value!=='L'));document.querySelectorAll('.iecF').forEach(e=>e.classList.toggle('hid',r.rY!=='iec'));$('angWrap').classList.toggle('hid',$('angSrc').value!=='man');
   $('figHint').textContent=method==='ese'?'Plana dokunarak direk yerini taşıyın':'Ölçekli plan';
   let y='<thead><tr><th>Büyüklük</th><th class="n">Değer</th><th>Açıklama</th></tr></thead><tbody>',k=[];
@@ -625,6 +626,7 @@ function render(){
   const mN={ese:'Aktif paratoner',far:'Faraday kafesi',fra:'Franklin çubukları'}[method];
   const sm={bina:`${r.isL?'L tipi ':''}${f(r.L,1)} × ${f(r.W,1)} × ${f(r.H,1)} m`,risk:(r.lvl===0?'Düzey I + ek önlem':'Düzey '+ROM[r.lvl])+(r.rY==='nfc'&&r.req?' · E '+f(r.E,2):''),yakalama:mN,inis:`${r.nDown} iniş · DKD ${f(r.dk.Isel,1)} kA`,toprak:`Tip ${r.tip} · ${f(r.Rt,1)} Ω`,malzeme:`${r.mat.length} kalem`,kure:r.k.kd?`p ${f(r.k.kp,2)} m · ${r.k.okEq?'ekipman korunuyor':'ekipman açıkta'}`:`R ${r.k.Rk} m`};
   for(const k in sm)$('sum-'+k).textContent=sm[k];
+  {const m0=r.msgs[0]||['note',''];$('yakOz').textContent=m0[1];$('yakOzK').className='durum-kutu '+(m0[0]==='ok'?'iyi':m0[0]==='bad'?'kotu':'');const okT=r.Rt<=nz('Rh',10);$('topOz').textContent=f(r.Rt,1)+' Ω · hedef '+f(nz('Rh',10),1)+' Ω'+(okT?' ✓':' — yetmiyor');$('topOzK').className='durum-kutu '+(okT?'iyi':'kotu')}
   report();draw();save();
 }
 
@@ -950,10 +952,15 @@ $('mYaz').addEventListener('click',()=>{const L=muOku(),m=muTopla();yazdirHTML(m
 $('mListe').addEventListener('click',e=>{const d=e.target.dataset||{};const L=muOku();
   if(d.mword!=null){const m=L[+d.mword];wordIndir(dosyaAd('muayene '+tarihTR(m.t)),muRapor(m,L[+d.mword+1]))}
   if(d.msil!=null){const b=e.target;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Emin misiniz?';setTimeout(()=>{b.dataset.ok='';b.textContent='Sil'},3000);return}L.splice(+d.msil,1);$('muay').value=JSON.stringify(L);render();muListeCiz()}});
-$('muayene').addEventListener('toggle',()=>{if($('muayene').open)muFormCiz()});
+function adimGit(n,kaydir){n=+n;document.querySelectorAll('.adimlar button').forEach(b=>{if(+b.dataset.adim===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});document.querySelectorAll('section.adim').forEach(s=>s.hidden=+s.dataset.adim!==n);if(n===5)muFormCiz();if(n===2||n===4)try{draw()}catch(e){}try{localStorage.setItem('bey-paratoner-adim',n)}catch(e){}if(kaydir!==false){const t=document.querySelector('.shell');if(t.getBoundingClientRect().top<0)t.scrollIntoView({behavior:'smooth'})}}
+document.querySelectorAll('.acik-panel>summary').forEach(s=>s.addEventListener('click',e=>e.preventDefault()));
+document.querySelector('.adimlar').addEventListener('click',e=>{const b=e.target.closest('button[data-adim]');if(b)adimGit(b.dataset.adim)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-git]');if(b)adimGit(b.dataset.git)});
+$('fiyatAc').addEventListener('click',()=>{$('malzeme').open=true;$('malzeme').scrollIntoView({behavior:'smooth'});setTimeout(()=>{const i=$('malT').querySelector('input.fy');if(i)i.focus({preventScroll:true})},400)});
+{let a=1;try{a=+localStorage.getItem('bey-paratoner-adim')||1}catch(e){}adimGit(a>=1&&a<=6?a:1,false)}
 $('prjSel').addEventListener('change',()=>{muListeCiz();if($('muayene').open)muFormCiz()});
 muListeCiz();
-if(location.hash==='#muayene'){$('muayene').open=true;muFormCiz();setTimeout(()=>$('muayene').scrollIntoView(),200)}
+if(location.hash==='#muayene'){adimGit(5,false);setTimeout(()=>$('muayene').scrollIntoView(),200)}
 /* Detay paftası DXF — tarayıcıda, çevrimdışı */
 function farPlan(r){const k=1000,pts=r.pts.map(q=>[q[0]*k,q[1]*k]),cz=[];
   if(r.method==='far'){for(let i=0;i<r.nxL;i++){const y=r.W*i/(r.nxL-1);cz.push([0,y*k,r.rowLen(y)*k,y*k])}for(let i=0;i<r.nyW;i++){const x=r.L*i/(r.nyW-1);cz.push([x*k,0,x*k,r.colLen(x)*k])}}
