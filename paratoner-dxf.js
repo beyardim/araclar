@@ -368,7 +368,7 @@ export function paratonerDxf(P, DXF) {
     LEJ.forEach((s, i) => M.T('YAZI', lx, ly - i * 500, i ? 260 : 330, s));
     M.R('INIS_ILETKENI', lx, ly - LEJ.length * 500 - 400, 400, 400); M.T('YAZI', lx + 600, ly - LEJ.length * 500 - 300, 240, 'iniş noktası (test klemensli)');
     M.C('PARATONER', lx + 200, ly - LEJ.length * 500 - 900, 120); M.T('YAZI', lx + 600, ly - LEJ.length * 500 - 1000, 240, P.yontem === 'far' ? 'Franklin ucu' : 'Franklin çubuğu ve koruma dairesi');
-    const x1 = lx + 9000;
+    const x1 = lx + Math.max(9000, Math.max(...LEJ.map((s, i) => s.length * (i ? 260 : 330) * 0.62)) + 800);
     cerceve(X, 0, x1, Y_(H0) + 2500, 'ÇATI YAKALAMA SİSTEMİ PLANI', 'Ölçek 1:1 (mm) · ' + (P.yontem === 'far' ? 'Faraday kafesi' : 'Franklin çubukları') + ' · Seviye ' + sev, 500);
     X = x1 + 4000;
   }
@@ -392,7 +392,7 @@ export function paratonerDxf(P, DXF) {
     if (B) { // B tipi halka: binadan 1 m, 500 mm derinlik (kesitte nokta)
       M.L('TOPRAKLAMA', xi, G - 500, xi - 1000, G - 500); M.C('TOPRAKLAMA', xi - 1000, G - 500, 60); M.C('TOPRAKLAMA', xi - 1000, G - 500, 25);
       olcu(xi - 1000, G - 500, xi, G - 500, -500, 150, '1000'); olcu(xi - 1000, G, xi - 1000, G - 500, -500, 150, '500');
-      etiket(xi - 1000, G - 560, xi - 3500, G - 2200, hT, ['HALKA TOPRAKLAYICI (B tipi)', P.iletken + ', binadan 1 m, 500 mm derinlik', 'en az %80\'i toprakla temasta', 'Hedef R ≤ ' + f1(P.hedefR) + ' Ω']);
+      etiket(xi - 1000, G - 560, xi + 1500, G - 2000, hT, ['HALKA TOPRAKLAYICI (B tipi)', P.iletken + ', binadan 1 m, 500 mm derinlik', 'en az %80\'i toprakla temasta', 'Hedef R ≤ ' + f1(P.hedefR) + ' Ω']);
     } else {
       const n = P.elektrotSayisi, a = P.elektrotAralik;
       for (let i = 0; i < n; i++) M.I('ELEKTROT', 'TOPRAKLAMA', xi - 1500 - i * a, G - dep, 1, Le / 1000);
@@ -406,7 +406,7 @@ export function paratonerDxf(P, DXF) {
     olcu(xi, roof + 600 - P.kroseAralik, xi, roof + 600 - 2 * P.kroseAralik, 900, 130, f0(P.kroseAralik));
     etiket(xf, yf + P.ucBoy * 0.6, xf + (P.yontem === 'far' ? -2600 : 1500), yf + P.ucBoy + 300, hT, [P.yontem === 'far' ? 'FRANKLİN UCU (kafes üstü)' : 'FRANKLİN ÇUBUĞU', 'Ø16 mm, ' + f0(P.ucBoy) + ' mm']);
     etiket(bx + 1900, roof + 60, bx + 2500, roof + 1800, hT, ['ÇATI İLETKEN TUTUCUSU', 'aralık 1000 mm']);
-    etiket(xi, G + H * 0.6, xi - 2400, G + H * 0.64, hT, ['İNİŞ İLETKENİ', P.iletken, 'tespit aralığı ' + f0(P.kroseAralik) + ' mm']);
+    const yIn = Math.max(G + H * 0.64, yTk + 1100 + hT * 4.5 + 300); etiket(xi, Math.min(yIn - 200, roof - 300), xi - 2400, yIn, hT, ['İNİŞ İLETKENİ', P.iletken, 'tespit aralığı ' + f0(P.kroseAralik) + ' mm']);
     etiket(xi + 50, yTk + 70, xi - 2400, yTk + 1100, hT, ['TEST KLEMENSİ', 'zeminden ' + f0(yTk - G) + ' mm']);
     etiket(xi + 25, G + P.boruBoy * 0.4, xi - 2400, G + 600, hT, ['KORUYUCU BORU', P.boruCap + ', ' + f0(P.boruBoy) + ' mm']);
     const nx = bx + Bw + 2500, ny = roof, nh = 170;
@@ -419,7 +419,11 @@ export function paratonerDxf(P, DXF) {
       '6. İniş iletkeni zeminden 2 m\'ye kadar koruyucu boru içinde; test klemensi borunun 200–300 mm üstünde.',
       '7. Topraklama ' + (B ? 'B tipi halka; %80\'i toprak içinde' : 'A tipi; her inişe elektrot') + '; direnç en fazla 10 Ω.',
       '8. Baca, anten, klima gibi çatı çıkıntıları koruma altına alınır ve eşpotansiyel bağlanır.',
-      '9. Bakım yılda bir yapılır; süreklilik ve topraklama direnci ölçülüp kayda geçirilir.'];
+      '   Metal kapı, pencere, korkuluk ve bütün metal aksam topraklama sistemine bağlanır.',
+      '   Topraklama, ana potansiyel dengeleme barası üzerinden bina tesisat topraklamasıyla birleştirilir.',
+      '9. Bakım yılda bir yapılır; süreklilik ve topraklama direnci ölçülüp kayda geçirilir.',
+      '10. Ana dağıtım panosuna Tip 1 (B sınıfı) dalga bastırıcı konur; Düzey I ve I + ek önlemde zorunludur (şartname 7.13).',
+      '11. Bakır-galvaniz bağlantılarında bimetal ara parça kullanılır; bağlantılar korozyona karşı korunur.'];
     NOT.forEach((s, i) => M.T('YAZI', nx, ny - i * nh * 1.6, i ? nh : nh * 1.2, s));
     cerceve(X, 0, nx + 11000, Math.max(roof + 600, yf) + P.ucBoy + 2000, 'İNİŞ İLETKENİ VE TOPRAKLAMA PRENSİP ŞEMASI', 'Ölçek 1:1 (mm) · ' + P.topraklamaTip, 450);
     X = nx + 11000 + 4000;
@@ -452,8 +456,44 @@ export function paratonerDxf(P, DXF) {
     cerceve(ox, oy - 500 * OLC, x1, oy + 1100 * OLC, 'AKSESUAR VE BAĞLANTI DETAYLARI', olcYazi, 60 * OLC);
     X = x1 + 4000;
   }
+  /* RİSK HESABI TABLOSU (NF C 17-102 basitleştirilmiş, ÇŞB Tablo-1/2) */
+  function riskTablo() {
+    const K = P.risk; if (!K) return;
+    const ox = X, hT = 200, rh = 560, cw = [4200, 3600, 9400], Wt = cw[0] + cw[1] + cw[2];
+    const f = (x, n) => (Math.round(x * 10 ** n) / 10 ** n).toLocaleString('tr-TR', { minimumFractionDigits: n, maximumFractionDigits: n });
+    const rows = [['Yapı boyutları', f(K.L, 2) + ' × ' + f(K.W, 2) + ' × ' + f(K.H, 2) + ' m', 'L × W × H'],
+      ['Yıllık orajlı gün Td', f(K.Td, 1), 'il / istasyon değeri']];
+    if (K.rY === 'nfc') rows.push(
+      ['Yıldırım yoğunluğu Ng', f(K.Ng, 2) + ' /km²·yıl', K.ngF === 'a' ? 'Ng = 0,1 · Td (NF C 17-102:2011, TS EN 62305-2)' : K.ngF === 'b' ? 'Ng = 0,04 · Td^1,25' : 'doğrudan girildi'],
+      ['Eşdeğer toplama alanı Ae', f(K.Ae, 2) + ' m²', 'Ae = L·W + 6·H·(L+W) + 9·π·H²'],
+      ['C1 çevre katsayısı', f(K.C1, 2), K.t.C1], ['C2 yapı / çatı', f(K.C2, 2), K.t.C2], ['C3 içerik', f(K.C3, 2), K.t.C3],
+      ['C4 kullanım', f(K.C4, 2), K.t.C4], ['C5 sonuç', f(K.C5, 2), K.t.C5], ['C = C2·C3·C4·C5', f(K.C, 2), ''],
+      ['Beklenen düşme Nd', f(K.Nd, 6), 'Nd = Ng · Ae · C1 · 10⁻⁶'], ['Kabul edilebilir Nc', f(K.Nc, 6), 'Nc = 5,5 · 10⁻³ / C'],
+      ['Etkinlik E', K.req ? f(K.E, 4) : '—', K.req ? 'E = 1 − Nc / Nd' : 'Nd ≤ Nc: koruma zorunlu değil, en düşük düzey'],
+      ['SONUÇ', 'Seviye ' + sev, 'kafes ' + K.goz + ', iniş aralığı ' + K.inis + ' m, küre ' + K.kure + ' m']);
+    else rows.push(['Yıldırım yoğunluğu Ng', f(K.Ng, 2) + ' /km²·yıl', ''], ['Yöntem', 'TS EN 62305-2', 'R1 basitleştirilmiş, ayrıntı hesap raporunda'], ['SONUÇ', 'Seviye ' + sev, '']);
+    const oy = 1500, top = oy + (rows.length + 1) * rh;
+    const hucre = (y, a, kalin) => { let x = ox; a.forEach((s, i) => { M.T('YAZI', x + 150, y + rh * 0.32, kalin ? hT * 1.05 : hT, s); x += cw[i]; }); };
+    M.R('TABLO', ox, oy, Wt, top - oy);
+    for (let i = 0; i <= rows.length; i++) M.L('TABLO', ox, oy + i * rh, ox + Wt, oy + i * rh);
+    M.L('TABLO', ox + cw[0], oy, ox + cw[0], top); M.L('TABLO', ox + cw[0] + cw[1], oy, ox + cw[0] + cw[1], top);
+    hucre(top - rh, ['BÜYÜKLÜK', 'DEĞER', 'FORMÜL / AÇIKLAMA'], true);
+    rows.forEach((r, i) => hucre(top - rh * (i + 2), r, i === rows.length - 1));
+    // Tablo-1 / Tablo-2 seviye tablosu
+    const T2 = [['E > 0,98', 'I + ek önlem', '5 × 5', '10', '20'], ['0,95 < E ≤ 0,98', 'I', '5 × 5', '10', '20'], ['0,90 < E ≤ 0,95', 'II', '10 × 10', '15', '30'], ['0,80 < E ≤ 0,90', 'III', '15 × 15', '20', '45'], ['0 < E ≤ 0,80', 'IV', '20 × 20', '25', '60']];
+    const c2 = [3900, 3000, 2800, 3300, 4200], y2 = top + 1600, t2 = y2 + 6 * rh;
+    M.R('TABLO', ox, y2, Wt, 6 * rh); for (let i = 1; i < 6; i++) M.L('TABLO', ox, y2 + i * rh, ox + Wt, y2 + i * rh);
+    { let x = ox; c2.slice(0, -1).forEach(w => { x += w; M.L('TABLO', x, y2, x, t2); }); }
+    const satir = (y, a, k) => { let x = ox; a.forEach((s, i) => { M.T('YAZI', x + 150, y + rh * 0.32, k ? hT * 0.95 : hT, s); x += c2[i]; }); };
+    satir(t2 - rh, ['ETKİNLİK E', 'KORUMA SEVİYESİ', 'KAFES (m)', 'İNİŞ ARALIĞI (m)', 'KÜRE YARIÇAPI (m)'], true);
+    T2.forEach((r, i) => satir(t2 - rh * (i + 2), r, false));
+    M.T('YAZI', ox, t2 + 350, hT, 'ÇŞB Şartname Tablo-1 (seviye) ve Tablo-2 (kafes, iniş aralığı); küre yarıçapı TS EN 62305-3');
+    cerceve(ox - 600, oy - 600, ox + Wt + 600, t2 + 1100, 'YILDIRIM RİSK HESABI', 'NF C 17-102 basitleştirilmiş yöntem · ÇŞB Tablo-1', 450);
+    X = ox + Wt + 600 + 4000;
+  }
   if (P.yontem === 'far' || P.yontem === 'fra') { farD1(); farD2(); montajElemanlari(); farD4(); }
   else { eseD1(); montajElemanlari(); eseD3(); eseD4(); }
+  riskTablo();
 
   /* ---------------- Genel çerçeve ve BEY PROJE anteti (sağ alt) */
   {
@@ -468,7 +508,7 @@ export function paratonerDxf(P, DXF) {
     M.T('YAZI', ax + 200, ay + Hh - rh + 230, 380, 'bey'); M.T('YAZI', ax + 1250, ay + Hh - rh + 230, 250, 'PROJE  ·  Barış Efe Yardım · Elektrik Mühendisi');
     rows.forEach((r, i) => {
       const yy = ay + Hh - rh * (i + 2); M.L('CERCEVE', ax, yy, ax + W, yy);
-      M.T('YAZI', ax + 200, yy + 200, 160, r[0]); M.T('YAZI', ax + 2000, yy + 200, 180, r[1]);
+      M.T('YAZI', ax + 200, yy + 200, 160, r[0]); const s1 = String(r[1]); M.T('YAZI', ax + 2000, yy + 200, Math.max(90, Math.min(180, (W - 2200) / (s1.length * 0.62))), s1);
     });
     M.L('CERCEVE', ax + 1800, ay, ax + 1800, ay + Hh - rh);
     M.T('YAZI', X0 + 600, Y0 + 600, 260, 'YILDIRIMDAN KORUNMA DETAY PAFTASI — Birim mm — ÇŞB Elektrik Tesisatı Genel Teknik Şartnamesi Bölüm 7 · TS EN 62305-3');

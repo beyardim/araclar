@@ -981,6 +981,10 @@ $('bDet').addEventListener('click',async()=>{const r=R;
       binaH:r.H*1000,direkH:r.hm*1000,direkCap:r.dCap,direkCapMm:r.dMm,iletken:r.iletken,inisSayisi:r.nDown,kroseAralik:kroseV(r.H)*1000,
       boruBoy:r.boru*1000,boruCap:'1 1/4"',testUst:r.tkU,topraklamaTip:'A tipi '+(r.el==='kz'?'kazayağı':r.el==='s'?'yatay şerit':'düşey kazık'),elektrotSayisi:r.nk||1,elektrotBoy:(r.Lk||1.5)*1000,elektrotAralik:r.ka*1000,elektrotDerinlik:r.kd*1000,hedefR:Math.min(10,r.Rh),olculenR:isFinite(r.Rm)?r.Rm:null,sayac:r.say,yontem:r.method,parcaOlcek:+$('pOl').value,katman:AY.katman,blok:AY.blok};
     if(r.method!=='ese')Object.assign(P,farPlan(r));
+    {const ot=id=>{const e=$(id);return e&&e.selectedOptions[0]?e.selectedOptions[0].text.replace(/\s*\([^)]*\)\s*$/,''):''};const sv=r.lvl<=1?1:r.lvl;
+     P.risk={L:r.L,W:r.W,H:r.H,Td:r.Td,ngF:$('ngF').value,Ng:r.Ng,Ae:r.Ae,C1:r.C1,C2:r.C2,C3:r.C3,C4:r.C4,C5:r.C5,C:r.C,Nd:r.Nd,Nc:r.Nc,E:r.E,req:r.req,rY:r.rY,
+      goz:{1:'5 × 5',2:'10 × 10',3:'15 × 15',4:'20 × 20'}[sv]+' m',inis:{1:10,2:15,3:20,4:25}[sv],kure:{1:20,2:30,3:45,4:60}[sv],
+      t:{C1:ot('C1'),C2:ot('C2y')+' yapı / '+ot('C2c').toLowerCase()+' çatı',C3:ot('C3'),C4:ot('C4'),C5:ot('C5')}}}
     download(($('pAd').value||'paratoner').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g,'').trim()+' detay paftası.dxf',paratonerDxf(P,DXF));
   }catch(x){$('stat').textContent='Detay paftası üretilemedi: '+x.message}});
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{method=b.dataset.m;render()}));
