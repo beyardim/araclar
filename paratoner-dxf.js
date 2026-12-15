@@ -428,6 +428,62 @@ export function paratonerDxf(P, DXF) {
     cerceve(X, 0, nx + 11000, Math.max(roof + 600, yf) + P.ucBoy + 2000, 'İNİŞ İLETKENİ VE TOPRAKLAMA PRENSİP ŞEMASI', 'Ölçek 1:1 (mm) · ' + P.topraklamaTip, 450);
     X = nx + 11000 + 4000;
   }
+  /* FARADAY / FRANKLIN — 3: YUVARLANAN KÜRE KONTROLÜ (cepheler, 1:1 mm) */
+  function kureD() {
+    const R = P.kureR; if (!R || !P.plan) return;
+    const u = P.ucBoy, H = P.binaH, hT = 260, G0 = 1500, f0m = x => (Math.round(x) / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' m';
+    const xsAll = P.plan.pts.map(q => q[0]), ysAll = P.plan.pts.map(q => q[1]);
+    const Lb = Math.max(...xsAll) - Math.min(...xsAll), Wb = Math.max(...ysAll) - Math.min(...ysAll);
+    const uniq = a => [...new Set(a.map(v => Math.round(v)))].sort((a, b) => a - b);
+    const ht0 = H + u, cS = ht0 < R ? Math.sqrt(R * R - (R - ht0) ** 2) : 3000, yan = cS + 2500;
+    let ox = X + 3000; const sonuc = [];
+    const cephe = (len, tips, ad) => {
+      const ht = H + u, G = G0, x0 = ox;
+      M.L('YAPI', x0 - yan, G, x0 + len + yan, G);
+      for (let x = x0 - yan + 100; x < x0 + len + yan; x += 600) M.L('YAPI', x, G, x - 250, G - 250);
+      M.R('YAPI', x0, G, len, H); M.L('INIS_ILETKENI', x0, G + H, x0 + len, G + H);
+      M.L('INIS_ILETKENI', x0, G, x0, G + H); M.L('INIS_ILETKENI', x0 + len, G, x0 + len, G + H);
+      const T = tips.length ? tips : [0, len];
+      T.forEach(t => M.I('FRANKLIN_UCU', 'PARATONER', x0 + t, G + H, 1, u / 1000));
+      let pmax = 0, dmax = 0;
+      for (let i = 0; i + 1 < T.length; i++) {
+        const d = T[i + 1] - T[i]; if (d <= 0) continue;
+        const xm = x0 + (T[i] + T[i + 1]) / 2, yc = G + ht + Math.sqrt(Math.max(0, R * R - d * d / 4));
+        const aL = Math.atan2(G + ht - yc, x0 + T[i] - xm) * 180 / Math.PI, aR = Math.atan2(G + ht - yc, x0 + T[i + 1] - xm) * 180 / Math.PI;
+        const span = aR - aL, ek = Math.min(25, span * 0.6 + 6);
+        M.A('PARATONER', xm, yc, R, (aL - ek + 360) % 360, (aR + ek + 360) % 360);
+        const p = R - Math.sqrt(Math.max(0, R * R - d * d / 4)); if (p > pmax) { pmax = p; dmax = d; }
+      }
+      if (ht < R) {
+        const c = Math.sqrt(R * R - (R - ht) ** 2), aT = Math.atan2(ht - R, c) * 180 / Math.PI;
+        M.A('PARATONER', x0 + T[0] - c, G + R, R, 262, (aT + 360 + 8) % 360);
+        M.A('PARATONER', x0 + T[T.length - 1] + c, G + R, R, (180 - aT - 8 + 360) % 360, 278);
+        const cx = x0 + T[0] - c, cy = G + R, a = 225 * Math.PI / 180;
+        M.L('OLCU', cx, cy, cx + R * Math.cos(a) * -1, cy + R * Math.sin(a));
+        M.T('OLCU', cx + R * 0.35, cy - R * 0.35 + 300, hT, 'R = ' + f0(R) + ' mm', 'l', -45);
+      }
+      olcu(x0, G, x0 + len, G, -900, hT * 0.8, f0(len));
+      olcu(x0 + len, G, x0 + len, G + H, -900, hT * 0.8, 'H = ' + f0(H));
+      M.T('YAZI', x0 + len / 2, G - 2300, hT * 1.3, ad, 'c');
+      sonuc.push([ad, dmax, pmax]);
+      ox = x0 + len + 2 * yan + 3000;
+    };
+    const tipsL = uniq(P.plan.uclar.filter(q => Math.abs(q[1] - Math.min(...ysAll)) < 1).map(q => q[0] - Math.min(...xsAll)));
+    const tipsW = uniq(P.plan.uclar.filter(q => Math.abs(q[0] - Math.min(...xsAll)) < 1).map(q => q[1] - Math.min(...ysAll)));
+    ox += yan;
+    cephe(Lb, tipsL.length > 1 ? tipsL : [0, Lb], 'UZUN CEPHE (' + f0m(Lb) + ')');
+    cephe(Wb, tipsW.length > 1 ? tipsW : [0, Wb], 'KISA CEPHE (' + f0m(Wb) + ')');
+    const yTop = G0 + Math.max(H + u, R) + 1500;
+    const ny = yTop + 1800, gz = P.plan.goz ? P.plan.goz[1] : 0, pg = gz ? R - Math.sqrt(R * R - gz * gz / 4) : 0;
+    const NT = ['YUVARLANAN KÜRE YÖNTEMİ (TS EN 62305-3) — Seviye ' + sev + ', küre yarıçapı R = ' + f0(R) + ' mm',
+      'Küre yalnız yakalama elemanlarına (uçlar, kafes iletkenleri) değebilir; yapıya değmemelidir. Sarkma p = R − √(R² − (d/2)²).']
+      .concat(sonuc.map(s => s[0] + ': uç aralığı en çok ' + f0(s[1]) + ' mm → p = ' + f0(s[2]) + ' mm ' + (s[2] < u ? '< uç boyu ' + f0(u) + ' mm: KORUNUYOR' : '≥ uç boyu ' + f0(u) + ' mm: YETERSİZ')))
+      .concat(gz ? ['Kafes gözü ' + f0(gz) + ' mm için p = ' + f0(pg) + ' mm; kafes iletkenleri çatı üstünde tutucularla yükseltilir.'] : []);
+    NT.forEach((s, i) => M.T('YAZI', X + 3000, ny + (NT.length - 1 - i) * hT * 1.7, i ? hT : hT * 1.25, s));
+    const x1 = Math.max(ox - 3000, X + 3000 + Math.max(...NT.map(s => s.length)) * hT * 0.62 + 1500);
+    cerceve(X, 0, x1, ny + NT.length * hT * 1.7 + 1200, 'YUVARLANAN KÜRE KONTROLÜ', 'Ölçek 1:1 (mm) · cepheler', 450);
+    X = x1 + 4000;
+  }
   /* FARADAY / FRANKLIN — 4: AKSESUAR VE BAĞLANTI DETAYLARI */
   function farD4() {
     const ox = X, hT = 18, oy = 400;
@@ -491,7 +547,7 @@ export function paratonerDxf(P, DXF) {
     cerceve(ox - 600, oy - 600, ox + Wt + 600, t2 + 1100, 'YILDIRIM RİSK HESABI', 'NF C 17-102 basitleştirilmiş yöntem · ÇŞB Tablo-1', 450);
     X = ox + Wt + 600 + 4000;
   }
-  if (P.yontem === 'far' || P.yontem === 'fra') { farD1(); farD2(); montajElemanlari(); farD4(); }
+  if (P.yontem === 'far' || P.yontem === 'fra') { farD1(); farD2(); kureD(); montajElemanlari(); farD4(); }
   else { eseD1(); montajElemanlari(); eseD3(); eseD4(); }
   riskTablo();
 

@@ -968,7 +968,7 @@ function farPlan(r){const k=1000,pts=r.pts.map(q=>[q[0]*k,q[1]*k]),cz=[];
   else{edges(r.pts).forEach(([a,b])=>cz.push([a[0]*k,a[1]*k,b[0]*k,b[1]*k]));const ys=[...new Set(r.rods.map(q=>q[1]))];ys.forEach(y=>{const xs=r.rods.filter(q=>q[1]===y).map(q=>q[0]);cz.push([0,y*k,r.rowLen(y)*k,y*k])})}
   const uclar=r.method==='far'?Array.from({length:r.nf},(_,i)=>{const p=perim(i*r.P/r.nf);return[p[0]*k,p[1]*k]}):r.rods.map(q=>[q[0]*k,q[1]*k]);
   const inisler=Array.from({length:r.nDown},(_,i)=>{const p=perim((i+.5)*r.P/r.nDown);return[p[0]*k,p[1]*k]});
-  return{iletken:r.K.oner,ucBoy:r.method==='far'?r.fl*k:r.hr*k,ucAralik:(r.fa||10)*k,inisAralik:(r.sp||Math.min(DOWN_CSB[r.cls],DOWN_IEC[r.cls]))*k,catiIletkenM:r.roofCond,
+  return{kureR:({1:20,2:30,3:45,4:60}[r.cls]||20)*k,iletken:r.K.oner,ucBoy:r.method==='far'?r.fl*k:r.hr*k,ucAralik:(r.fa||10)*k,inisAralik:(r.sp||Math.min(DOWN_CSB[r.cls],DOWN_IEC[r.cls]))*k,catiIletkenM:r.roofCond,
     topraklamaTip:r.tip==='B'?'B tipi halka':'A tipi '+(r.el==='kz'?'kazayağı':r.el==='s'?'yatay şerit':'düşey kazık'),sevText:r.lvl===0?'I + ek önlem':ROM[r.cls],
     plan:{pts,cizgiler:cz,uclar,ucR:r.method==='fra'?r.rUse*k:0,inisler,goz:r.method==='far'?[0,r.meshA*k]:null,gozMetin:r.method==='far'?r.meshC+'×'+r.meshC+' m':''}}}
 $('bDet').addEventListener('click',async()=>{const r=R;
